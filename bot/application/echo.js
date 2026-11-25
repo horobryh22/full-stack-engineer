@@ -1,7 +1,11 @@
 import { adapter } from '../adapters/telegram.js';
 
+const REPLY_DELAY_MS = 5_000;
+
 export const application = {
-  async echoMessage({ chatId, text }) {
-    await adapter.sendMessage(chatId, `Я повторяю за тобой ха-ха-ха: ${text}`);
+  echoMessage({ chatId, text }) {
+    setTimeout(() => {
+      adapter.sendMessage(chatId, `Я повторяю за тобой ха-ха-ха: ${text}`);
+    }, REPLY_DELAY_MS);
   },
 };

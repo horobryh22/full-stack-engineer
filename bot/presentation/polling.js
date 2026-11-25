@@ -18,7 +18,7 @@ export const presentation = {
     for (const { message } of data.result ?? []) {
       if (!message?.text) continue;
 
-      await application.echoMessage({ chatId: message.chat.id, text: message.text });
+      application.echoMessage({ chatId: message.chat.id, text: message.text });
     }
 
     const lastUpdate = data.result?.at(-1);
