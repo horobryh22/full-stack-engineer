@@ -1,11 +1,16 @@
-process.loadEnvFile(new URL('../.env', import.meta.url));
+import { env } from '../env.js';
 
-const API_URL = `https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}`;
+const API_URL = `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}`;
 
 export const adapter = {
-  async getUpdates(offset) {
-    const response = await fetch(`${API_URL}/getUpdates?offset=${offset}`);
-    return response.json();
+  async setWebhook(url, secretToken) {
+    const response = await fetch(`${API_URL}/setWebhook`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url, secret_token: secretToken }),
+    });
+    const data = await response.json();
+    if (!data.ok) throw new Error(`setWebhook failed: ${data.description}`);
   },
 
   async sendMessage(chatId, text) {

@@ -1,3 +1,3 @@
-import { presentation } from './presentation/polling.js';
+import { presentation } from './presentation/webhook.js';
 
-presentation.start();
+void presentation.start();

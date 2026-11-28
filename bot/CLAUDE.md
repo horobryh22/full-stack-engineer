@@ -1,6 +1,6 @@
 # Telegram echo bot
 
-Plain Node.js (ESM, no frameworks, no build step). Run: `node index.js`. The token is read from `.env` (`TELEGRAM_BOT_TOKEN`).
+Node.js (ESM, no build step) with [Hono](https://hono.dev) on `@hono/node-server` for the webhook HTTP server. Run: `npm start`; `npm run dev` restarts on file changes (`node --watch`). Env vars are listed in `.env.example` (copy it to `.env`): `TELEGRAM_BOT_TOKEN`, `WEBHOOK_URL` (public HTTPS base URL, e.g. a cloudflared tunnel to the local port), `TELEGRAM_WEBHOOK_SECRET` (generate once: `openssl rand -hex 32`), optional `PORT` (default 3000). On start the bot calls `setWebhook` with `${WEBHOOK_URL}/webhook/telegram` and the secret; requests without the matching `X-Telegram-Bot-Api-Secret-Token` header get 401.
 
 ## Architecture: simplified Clean Architecture
 
@@ -8,11 +8,11 @@ We follow separation of concerns with Clean Architecture naming, cut down to thr
 
 | Folder | Layer | Responsibility |
 |---|---|---|
-| `presentation/` | Presentation | Entry from the outside world: receiving Telegram updates (polling), parsing and filtering them, mapping to plain input (`{ chatId, text }`), calling application |
+| `presentation/` | Presentation | Entry from the outside world: receiving Telegram updates (Hono webhook route), parsing and filtering them, mapping to plain input (`{ chatId, text }`), calling application |
 | `application/` | Application | Use cases: what the bot does in response to input. Knows nothing about Telegram's update format |
-| `adapters/` | Adapters | Talking to external systems: Telegram HTTP API, env/config of that system, request/response formats |
+| `adapters/` | Adapters | Talking to external systems: Telegram HTTP API, request/response formats |
 
-`index.js` is only the entry point: it imports presentation and starts it.
+`index.js` is only the entry point: it imports presentation and starts it. `env.js` is the single source of configuration, not a layer.
 
 ## Rules
 
@@ -20,6 +20,8 @@ We follow separation of concerns with Clean Architecture naming, cut down to thr
 - No dependency inversion and no dependency injection: modules import what they need directly.
 - Allowed imports: presentation -> application, adapters; application -> adapters. Adapters import nothing from other layers. Application never imports presentation.
 - Telegram-specific shapes (`update`, `message.chat.id`, `chat_id`) stay in presentation (incoming) or adapters (outgoing); application works with plain values.
-- Config belongs to the layer that uses it (e.g. `.env` loading and `API_URL` in the Telegram adapter, poll interval in presentation).
+- Environment variables: read `process.env` only in `env.js`. It validates them with a zod schema at startup, exits with a readable error if any is missing or invalid, and exports a frozen, typed `env` object. Presentation and adapters import `env` from `env.js`; application gets values as arguments, not from `env`.
+- `.env` is loaded by Node itself (`--env-file-if-exists=.env` in npm scripts), not in code, so in production real environment variables are used and win over the file. `.env` is gitignored; `.env.example` is committed.
+- New env var: add it to the schema in `env.js` and to `.env.example` (with a comment). Constants that are not environment-specific (webhook path, API base URL) stay as constants in the module that uses them.
 - New feature: add a use case method to an application module, an adapter method if a new external call is needed, and wire it in presentation. A new external system gets its own file in `adapters/`.
 - Keep it minimal: no extra layers (entities, gateways, controllers), no abstractions for one-off code.
