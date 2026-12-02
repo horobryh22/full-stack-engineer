@@ -1,6 +1,9 @@
 import { telegram } from '../adapters/telegram.js';
 
-const COMMANDS = [{ name: 'start', description: 'Начать диалог и показать список команд' }];
+const COMMANDS = [
+  { name: 'start', description: 'Начать диалог и показать список команд' },
+  { name: 'weather', description: 'Погода в городе сейчас: /weather Минск' },
+];
 
 export const commandsUseCase = {
   register() {

@@ -2,6 +2,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { Hono } from 'hono';
 import { commandsUseCase } from '../application/commands-use-case.js';
 import { echoUseCase } from '../application/echo-use-case.js';
+import { weatherUseCase } from '../application/weather-use-case.js';
 import { env } from '../env.js';
 
 export const WEBHOOK_PATH = '/telegram';
@@ -22,10 +23,12 @@ webhook.post('/telegram', async (c) => {
   console.log(JSON.stringify(message, null, 2));
 
   if (message?.text) {
-    const command = message.text.match(/^\/(\w+)/)?.[1];
+    const [, command, args = ''] = message.text.match(/^\/(\w+)(?:@\w+)?\s*(.*)$/s) ?? [];
 
     if (command === 'start') {
       commandsUseCase.start({ chatId: message.chat.id, firstName: message.from.first_name });
+    } else if (command === 'weather') {
+      void weatherUseCase.current({ chatId: message.chat.id, city: args.trim() });
     } else {
       echoUseCase.reply({ chatId: message.chat.id, text: message.text });
     }
