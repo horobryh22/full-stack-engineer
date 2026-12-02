@@ -1,0 +1,32 @@
+@startuml C4_Container
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/v2.14.0/C4_Container.puml
+
+hide stereotype
+skinparam linetype polyline
+skinparam nodesep 260
+skinparam ranksep 110
+
+title Диаграмма контейнеров — Telegram Echo Bot
+
+Person(user, "Пользователь Telegram", "Пишет боту текстовые сообщения и получает их эхо")
+
+System_Ext(telegram_api, "Telegram Bot API", "Платформа Telegram: доставляет обновления боту и отправляет его ответы пользователям")
+
+System_Boundary(echo_bot_system, "Telegram Echo Bot") {
+    Container(bot, "Echo Bot", "Node.js 22, Hono, @hono/node-server", "HTTP-сервер вебхука: принимает обновления от Telegram, проверяет секрет и через 5 секунд отвечает эхом на текстовые сообщения")
+}
+
+Rel_D(user, telegram_api, "Отправляет сообщение боту", "Telegram-клиент, MTProto")
+Rel_R(telegram_api, bot, "Доставляет обновление (Update)", "HTTPS POST /webhook/telegram, JSON, секрет в заголовке")
+Rel_L(bot, telegram_api, "Регистрирует вебхук, отправляет ответ", "HTTPS/JSON: setWebhook, sendMessage")
+
+legend right
+  <color:#000000><b>Легенда</b></color>
+  |<#08427B><color:#FFFFFF> Пользователь </color>|
+  |<#438DD5><color:#FFFFFF> Контейнер (наш) </color>|
+  |<#999999><color:#FFFFFF> Внешняя система </color>|
+  |<#FFFFFF><color:#444444> - - -  Граница системы </color>|
+  |<#FFFFFF><color:#444444> ───▶  Запрос: от инициатора к получателю </color>|
+endlegend
+
+@enduml
