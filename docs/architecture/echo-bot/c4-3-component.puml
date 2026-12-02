@@ -3,41 +3,56 @@
 
 hide stereotype
 skinparam linetype polyline
-skinparam nodesep 160
-skinparam ranksep 100
+skinparam nodesep 110
+skinparam ranksep 110
+<style>
+note {
+  MaximumWidth 480
+}
+</style>
 
 title Диаграмма компонентов — Echo Bot
 
-System_Ext(telegram_api, "Telegram Bot API", "Платформа Telegram")
+' Telegram Bot API показан дважды, чтобы поток читался слева направо без обратной стрелки:
+' слева он вызывает бота (вебхук), справа бот вызывает его (setWebhook, setMyCommands, sendMessage).
+System_Ext(telegram_in, "Telegram Bot API", "Входящие обновления: вызывает вебхук бота")
+System_Ext(telegram_out, "Telegram Bot API", "Исходящие вызовы: setWebhook, setMyCommands, sendMessage")
 
 Container_Boundary(bot, "Echo Bot — Node.js 22, Hono") {
-    Component(composition_root, "Composition Root", "JavaScript Module: index.js, Hono, @hono/node-server", "Создаёт корневое Hono-приложение, монтирует webhook по префиксу /webhook, запускает HTTP-сервер и после старта регистрирует вебхук")
-    Component(webhook_route, "Webhook Route", "Hono App: presentation/webhook.js", "POST /telegram: проверяет секрет, разбирает Update, извлекает { chatId, text } и вызывает сценарий эха")
-    Component(echo_use_case, "Echo Use Case", "JavaScript Module: application/echo.js", "echo.reply: через 5 секунд отправляет пользователю его текст с префиксом. Не знает формата Telegram")
-    Component(telegram_adapter, "Telegram Adapter", "JavaScript Module: adapters/telegram.js, fetch", "Вызовы Telegram Bot API: setWebhook и sendMessage")
-    Component(env_config, "Env Config", "JavaScript Module: env.js, zod", "Валидирует process.env при старте и экспортирует замороженный объект env")
+    Component(webhook_route, "Webhook Route", "Hono App: presentation/webhook.js", "POST /telegram: проверяет секрет, разбирает Update; /start ведёт в Commands, остальной текст в Echo")
+    Component(echo_use_case, "Echo Use Case", "JavaScript Module: application/echo-use-case.js", "Через 5 секунд отвечает пользователю его же текстом. Не знает формата Telegram")
+    Component(commands_use_case, "Commands Use Case", "JavaScript Module: application/commands-use-case.js", "Каталог команд бота; /start сразу приветствует по имени и показывает список команд")
+    Component(composition_root, "Composition Root", "JavaScript Module: index.js, @hono/node-server", "Точка входа: собирает приложение и запускает HTTP-сервер")
+    Component(telegram_adapter, "Telegram Adapter", "JavaScript Module: adapters/telegram.js, fetch", "Вызовы Telegram Bot API: setWebhook, setMyCommands, sendMessage")
 }
 
-' Основная цепочка обработки сверху вниз
-Rel_R(telegram_api, webhook_route, "Доставляет обновление (Update)", "HTTPS POST /webhook/telegram, JSON")
+note bottom of composition_root
+  <b>Env Config</b> (env.js, zod): валидирует process.env
+  при старте и отдаёт значения через import.
+  • Composition Root: PORT, WEBHOOK_URL, TELEGRAM_WEBHOOK_SECRET
+  • Webhook Route: TELEGRAM_WEBHOOK_SECRET
+  • Telegram Adapter: TELEGRAM_BOT_TOKEN
+end note
+
+' Обработка сообщения: Webhook Route ветвится вниз на Echo и Commands, оба идут в Telegram Adapter; Composition Root в нижнем ряду
+Rel_R(telegram_in, webhook_route, "Доставляет обновление", "HTTPS POST /webhook/telegram")
 Rel_D(webhook_route, echo_use_case, "reply({ chatId, text })", "Вызов функции")
 Rel_D(echo_use_case, telegram_adapter, "sendMessage(chatId, text)", "Вызов функции через 5 с")
-Rel_L(telegram_adapter, telegram_api, "setWebhook, sendMessage", "HTTPS/JSON")
+Rel_D(webhook_route, commands_use_case, "start({ chatId, firstName })", "Вызов функции")
+Rel_D(commands_use_case, telegram_adapter, "sendMessage, setMyCommands", "Вызов функции")
+Rel_R(telegram_adapter, telegram_out, "Ответы, вебхук, меню команд", "HTTPS/JSON")
 
-' Composition Root и конфигурация в правой колонке
-Rel_L(composition_root, webhook_route, "Монтирует под /webhook", "Hono route()")
-Rel_D(composition_root, env_config, "Читает PORT, WEBHOOK_URL, секрет", "ES import")
-Rel(composition_root, telegram_adapter, "Регистрирует вебхук после старта", "Вызов функции")
-Rel(webhook_route, env_config, "Читает TELEGRAM_WEBHOOK_SECRET", "ES import")
-Rel_U(telegram_adapter, env_config, "Читает TELEGRAM_BOT_TOKEN", "ES import")
-Lay_R(echo_use_case, env_config)
+' Запуск приложения
+Rel_U(composition_root, webhook_route, "При старте: монтирует под /webhook", "Hono route()")
+Rel_U(composition_root, commands_use_case, "При старте: регистрирует команды", "register()")
+Rel_R(composition_root, telegram_adapter, "При старте: регистрирует вебхук", "setWebhook")
 
 legend right
   <color:#000000><b>Легенда</b></color>
   |<#85BBF0><color:#000000> Компонент (наш код) </color>|
   |<#999999><color:#FFFFFF> Внешняя система </color>|
   |<#FFFFFF><color:#444444> - - -  Граница контейнера </color>|
-  |<#FFFFFF><color:#444444> ───▶  Вызов или импорт: от вызывающего к вызываемому </color>|
+  |<#FFFFFF><color:#444444> ───▶  Вызов: от вызывающего к вызываемому </color>|
 endlegend
 
 @enduml

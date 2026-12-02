@@ -8,17 +8,17 @@ skinparam ranksep 110
 
 title Диаграмма контейнеров — Telegram Echo Bot
 
-Person(user, "Пользователь Telegram", "Пишет боту текстовые сообщения и получает их эхо")
+Person(user, "Пользователь Telegram", "Начинает диалог командой /start, пишет боту текстовые сообщения и получает их эхо")
 
 System_Ext(telegram_api, "Telegram Bot API", "Платформа Telegram: доставляет обновления боту и отправляет его ответы пользователям")
 
 System_Boundary(echo_bot_system, "Telegram Echo Bot") {
-    Container(bot, "Echo Bot", "Node.js 22, Hono, @hono/node-server", "HTTP-сервер вебхука: принимает обновления от Telegram, проверяет секрет и через 5 секунд отвечает эхом на текстовые сообщения")
+    Container(bot, "Echo Bot", "Node.js 22, Hono, @hono/node-server", "HTTP-сервер вебхука: принимает обновления от Telegram, проверяет секрет; на /start приветствует и показывает список команд, на остальной текст через 5 секунд отвечает эхом")
 }
 
 Rel_D(user, telegram_api, "Отправляет сообщение боту", "Telegram-клиент, MTProto")
 Rel_R(telegram_api, bot, "Доставляет обновление (Update)", "HTTPS POST /webhook/telegram, JSON, секрет в заголовке")
-Rel_L(bot, telegram_api, "Регистрирует вебхук, отправляет ответ", "HTTPS/JSON: setWebhook, sendMessage")
+Rel_L(bot, telegram_api, "Регистрирует вебхук и меню команд, отправляет ответы", "HTTPS/JSON: setWebhook, setMyCommands, sendMessage")
 
 legend right
   <color:#000000><b>Легенда</b></color>

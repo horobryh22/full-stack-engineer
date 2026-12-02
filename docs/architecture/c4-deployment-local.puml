@@ -25,7 +25,7 @@ Rel_D(user, telegram_api, "Отправляет сообщение боту", "T
 Rel_R(telegram_api, cf_edge, "Доставляет обновление", "HTTPS POST WEBHOOK_URL/webhook/telegram")
 Rel_D(cf_edge, cloudflared, "Передаёт запрос в туннель", "QUIC, соединение открыто cloudflared")
 Rel_R(cloudflared, bot, "Проксирует запрос", "HTTP localhost:3000")
-Rel_L(bot, telegram_api, "setWebhook при старте, sendMessage для ответа", "HTTPS/JSON")
+Rel_L(bot, telegram_api, "setWebhook и setMyCommands при старте, sendMessage для ответа", "HTTPS/JSON")
 
 legend right
   <color:#000000><b>Легенда</b></color>
