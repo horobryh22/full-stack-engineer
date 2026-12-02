@@ -8,11 +8,13 @@ skinparam ranksep 110
 
 title Диаграмма развёртывания — Telegram Echo Bot (локальное окружение)
 
-Person(user, "Пользователь Telegram", "Пишет боту текстовые сообщения и команды /start, /weather")
+Person(user, "Пользователь Telegram", "Пишет боту текстовые сообщения и команды /start, /weather, /convert")
 
 System_Ext(telegram_api, "Telegram Bot API", "Платформа Telegram, api.telegram.org")
 
 System_Ext(open_meteo, "Open-Meteo API", "geocoding-api.open-meteo.com, api.open-meteo.com; без ключа")
+
+System_Ext(frankfurter, "Frankfurter API", "api.frankfurter.dev; без ключа")
 
 Deployment_Node(cf_edge, "Cloudflare Edge", "Cloudflare Quick Tunnel, публичный HTTPS-адрес *.trycloudflare.com = WEBHOOK_URL")
 
@@ -29,6 +31,7 @@ Rel_D(cf_edge, cloudflared, "Передаёт запрос в туннель", "
 Rel_R(cloudflared, bot, "Проксирует запрос", "HTTP localhost:3000")
 Rel_L(bot, telegram_api, "setWebhook и setMyCommands при старте, sendMessage для ответа", "HTTPS/JSON")
 Rel_D(bot, open_meteo, "Ищет город и текущую погоду по /weather", "HTTPS/JSON")
+Rel_D(bot, frankfurter, "Запрашивает курс валюты к USD по /convert", "HTTPS/JSON")
 
 legend right
   <color:#000000><b>Легенда</b></color>
