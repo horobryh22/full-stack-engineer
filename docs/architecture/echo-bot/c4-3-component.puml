@@ -24,10 +24,10 @@ Container_Boundary(bot, "Echo Bot — Node.js 22, Hono") {
     Component(webhook_route, "Webhook Route", "Hono App: presentation/webhook.js", "POST /telegram: проверяет секрет, разбирает Update; /start ведёт в Commands, /weather <город> в Weather, остальной текст в Echo")
     Component(echo_use_case, "Echo Use Case", "JavaScript Module: application/echo-use-case.js", "Через 5 секунд отвечает пользователю его же текстом. Не знает формата Telegram")
     Component(commands_use_case, "Commands Use Case", "JavaScript Module: application/commands-use-case.js", "Каталог команд бота (/start, /weather); /start сразу приветствует по имени и показывает список команд")
-    Component(weather_use_case, "Weather Use Case", "JavaScript Module: application/weather-use-case.js", "Находит город и отвечает текущей погодой: температура, ощущается как, состояние неба. Пустой город — подсказка, не найден или ошибка API — сообщение пользователю")
+    Component(weather_use_case, "Weather Use Case", "JavaScript Module: application/weather-use-case.js", "Находит город и отвечает текущей погодой: температура, ощущается как, состояние неба (переводит его на русский). Пустой город — подсказка, не найден или ошибка API — сообщение пользователю")
     Component(composition_root, "Composition Root", "JavaScript Module: index.js, @hono/node-server", "Точка входа: собирает приложение и запускает HTTP-сервер")
     Component(telegram_adapter, "Telegram Adapter", "JavaScript Module: adapters/telegram.js, fetch", "Вызовы Telegram Bot API: setWebhook, setMyCommands, sendMessage")
-    Component(open_meteo_adapter, "Open-Meteo Adapter", "JavaScript Module: adapters/open-meteo.js, fetch", "findCity, getCurrentWeather; переводит WMO-код погоды в русский текст")
+    Component(open_meteo_adapter, "Open-Meteo Adapter", "JavaScript Module: adapters/open-meteo.js, fetch", "findCity, getCurrentWeather; переводит WMO-код погоды в нейтральное состояние (overcast, light-rain)")
 }
 
 note bottom of composition_root

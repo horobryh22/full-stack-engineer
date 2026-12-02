@@ -1,36 +1,36 @@
 const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search';
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
 
-// WMO weather interpretation codes: https://open-meteo.com/en/docs
-const WEATHER_CODES = {
-  0: 'ясно',
-  1: 'преимущественно ясно',
-  2: 'переменная облачность',
-  3: 'пасмурно',
-  45: 'туман',
-  48: 'туман с изморозью',
-  51: 'слабая морось',
-  53: 'морось',
-  55: 'сильная морось',
-  56: 'слабая ледяная морось',
-  57: 'ледяная морось',
-  61: 'небольшой дождь',
-  63: 'дождь',
-  65: 'сильный дождь',
-  66: 'слабый ледяной дождь',
-  67: 'ледяной дождь',
-  71: 'небольшой снег',
-  73: 'снег',
-  75: 'сильный снег',
-  77: 'снежная крупа',
-  80: 'слабый ливень',
-  81: 'ливень',
-  82: 'сильный ливень',
-  85: 'слабый снегопад',
-  86: 'сильный снегопад',
-  95: 'гроза',
-  96: 'гроза с небольшим градом',
-  99: 'гроза с сильным градом',
+// WMO weather interpretation codes (https://open-meteo.com/en/docs) -> provider-neutral conditions
+const CONDITIONS = {
+  0: 'clear',
+  1: 'mostly-clear',
+  2: 'partly-cloudy',
+  3: 'overcast',
+  45: 'fog',
+  48: 'rime-fog',
+  51: 'light-drizzle',
+  53: 'drizzle',
+  55: 'heavy-drizzle',
+  56: 'light-freezing-drizzle',
+  57: 'freezing-drizzle',
+  61: 'light-rain',
+  63: 'rain',
+  65: 'heavy-rain',
+  66: 'light-freezing-rain',
+  67: 'freezing-rain',
+  71: 'light-snow',
+  73: 'snow',
+  75: 'heavy-snow',
+  77: 'snow-grains',
+  80: 'light-showers',
+  81: 'showers',
+  82: 'heavy-showers',
+  85: 'light-snow-showers',
+  86: 'heavy-snow-showers',
+  95: 'thunderstorm',
+  96: 'thunderstorm-light-hail',
+  99: 'thunderstorm-heavy-hail',
 };
 
 async function getJson(url) {
@@ -59,7 +59,7 @@ export const openMeteo = {
     return {
       temperature: current.temperature_2m,
       feelsLike: current.apparent_temperature,
-      description: WEATHER_CODES[current.weather_code] ?? 'нет описания',
+      condition: CONDITIONS[current.weather_code] ?? 'unknown',
     };
   },
 };
