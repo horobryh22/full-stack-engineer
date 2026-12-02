@@ -2,65 +2,67 @@
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/v2.14.0/C4_Component.puml
 
 hide stereotype
-skinparam linetype polyline
-skinparam nodesep 110
-skinparam ranksep 110
-<style>
-note {
-  MaximumWidth 480
-}
-</style>
+skinparam linetype ortho
+skinparam nodesep 80
+skinparam ranksep 90
 
 title Диаграмма компонентов — Echo Bot
 
-' Telegram Bot API показан дважды, чтобы поток читался слева направо без обратной стрелки:
-' слева он вызывает бота (вебхук), снизу под Telegram Adapter бот вызывает его (setWebhook, setMyCommands, sendMessage);
-' Open-Meteo API и Frankfurter API тоже снизу под своими адаптерами, так исходящие стрелки не пересекаются.
-System_Ext(telegram_in, "Telegram Bot API", "Входящие обновления: вызывает вебхук бота")
-System_Ext(telegram_out, "Telegram Bot API", "Исходящие вызовы: setWebhook, setMyCommands, sendMessage")
-System_Ext(open_meteo, "Open-Meteo API", "Геокодинг города и текущая погода, без ключа")
-System_Ext(frankfurter, "Frankfurter API", "Курсы валют ЕЦБ, без ключа")
+' Ряды сверху вниз — слои: presentation, application, adapters, внешние системы.
+' Weather и Currency по краям, а Telegram Adapter по центру: так стрелки use case -> адаптер не пересекаются.
+' Telegram Bot API показан дважды: сверху вызывает вебхук, снизу принимает вызовы бота.
+
+System_Ext(telegram_in, "Telegram Bot API", "Доставляет обновления в вебхук")
 
 Container_Boundary(bot, "Echo Bot — Node.js 22, Hono") {
-    Component(webhook_route, "Webhook Route", "Hono App: presentation/webhook.js", "POST /telegram: проверяет секрет, разбирает Update; /start ведёт в Commands, /weather <город> в Weather, /convert <сумма> <валюта> в Currency, остальной текст в Echo")
-    Component(echo_use_case, "Echo Use Case", "JavaScript Module: application/echo-use-case.js", "Через 5 секунд отвечает пользователю его же текстом. Не знает формата Telegram")
-    Component(commands_use_case, "Commands Use Case", "JavaScript Module: application/commands-use-case.js", "Каталог команд бота (/start, /weather, /convert); /start сразу приветствует по имени и показывает список команд")
-    Component(weather_use_case, "Weather Use Case", "JavaScript Module: application/weather-use-case.js", "Находит город и отвечает текущей погодой: температура, ощущается как, состояние неба (переводит его на русский). Пустой город — подсказка, не найден или ошибка API — сообщение пользователю")
-    Component(currency_use_case, "Currency Use Case", "JavaScript Module: application/currency-use-case.js", "Переводит сумму в USD по курсу ЕЦБ и пишет дату курса. Нет суммы или валюты — подсказка, неизвестная валюта или ошибка API — сообщение пользователю")
-    Component(composition_root, "Composition Root", "JavaScript Module: index.js, @hono/node-server", "Точка входа: собирает приложение и запускает HTTP-сервер")
-    Component(telegram_adapter, "Telegram Adapter", "JavaScript Module: adapters/telegram.js, fetch", "Вызовы Telegram Bot API: setWebhook, setMyCommands, sendMessage")
-    Component(open_meteo_adapter, "Open-Meteo Adapter", "JavaScript Module: adapters/open-meteo.js, fetch", "findCity, getCurrentWeather; переводит WMO-код погоды в нейтральное состояние (overcast, light-rain)")
-    Component(frankfurter_adapter, "Frankfurter Adapter", "JavaScript Module: adapters/frankfurter.js, fetch", "getRate(from, to): курс и его дата; неизвестная валюта — null")
+    Component(composition_root, "Composition Root", "index.js", "При старте: запускает HTTP-сервер, монтирует вебхук, вызывает setWebhook и публикует меню команд")
+    Component(webhook_route, "Webhook Route", "presentation/webhook.js", "Проверяет секрет, разбирает Update и по команде выбирает use case")
+
+    Component(weather_use_case, "Weather Use Case", "application/weather-use-case.js", "/weather <город>: текущая погода")
+    Component(commands_use_case, "Commands Use Case", "application/commands-use-case.js", "/start: приветствие и список команд; каталог команд")
+    Component(echo_use_case, "Echo Use Case", "application/echo-use-case.js", "Остальной текст: эхо через 5 с")
+    Component(currency_use_case, "Currency Use Case", "application/currency-use-case.js", "/convert <сумма> <валюта>: сумма в USD по курсу ЕЦБ")
+
+    Component(open_meteo_adapter, "Open-Meteo Adapter", "adapters/open-meteo.js", "findCity, getCurrentWeather")
+    Component(telegram_adapter, "Telegram Adapter", "adapters/telegram.js", "sendMessage (ответы всех use case), setWebhook, setMyCommands")
+    Component(frankfurter_adapter, "Frankfurter Adapter", "adapters/frankfurter.js", "getRate")
 }
 
-note bottom of composition_root
-  <b>Env Config</b> (env.js, zod): валидирует process.env
-  при старте и отдаёт значения через import.
-  • Composition Root: PORT, WEBHOOK_URL, TELEGRAM_WEBHOOK_SECRET
-  • Webhook Route: TELEGRAM_WEBHOOK_SECRET
-  • Telegram Adapter: TELEGRAM_BOT_TOKEN
+System_Ext(open_meteo, "Open-Meteo API", "Погода, без ключа")
+System_Ext(telegram_out, "Telegram Bot API", "Принимает ответы бота")
+System_Ext(frankfurter, "Frankfurter API", "Курсы валют ЕЦБ, без ключа")
+
+note as env_config
+  <b>Env Config</b> (env.js, zod): валидирует
+  process.env при старте, отдаёт через import
 end note
 
-' Обработка сообщения: Webhook Route ветвится вниз на Echo, Commands, Weather и Currency; все идут в Telegram Adapter, Weather ещё в Open-Meteo Adapter, Currency в Frankfurter Adapter; Composition Root в нижнем ряду
-Rel_R(telegram_in, webhook_route, "Доставляет обновление", "HTTPS POST /webhook/telegram")
-Rel_D(webhook_route, echo_use_case, "reply({ chatId, text })", "Вызов функции")
-Rel_D(echo_use_case, telegram_adapter, "sendMessage(chatId, text)", "Вызов функции через 5 с")
-Rel_D(webhook_route, commands_use_case, "start({ chatId, firstName })", "Вызов функции")
-Rel_D(commands_use_case, telegram_adapter, "sendMessage, setMyCommands", "Вызов функции")
-Rel_D(webhook_route, weather_use_case, "current({ chatId, city })", "Вызов функции")
-Rel_D(weather_use_case, telegram_adapter, "sendMessage(chatId, text)", "Вызов функции")
-Rel_D(weather_use_case, open_meteo_adapter, "findCity, getCurrentWeather", "Вызов функции")
-Rel_D(webhook_route, currency_use_case, "convert({ chatId, amount, currency })", "Вызов функции")
-Rel_D(currency_use_case, telegram_adapter, "sendMessage(chatId, text)", "Вызов функции")
-Rel_D(currency_use_case, frankfurter_adapter, "getRate(from, to)", "Вызов функции")
-Rel_D(telegram_adapter, telegram_out, "Ответы, вебхук, меню команд", "HTTPS/JSON")
-Rel_D(open_meteo_adapter, open_meteo, "Поиск города, текущая погода", "HTTPS/JSON")
-Rel_D(frankfurter_adapter, frankfurter, "Курс валюты к USD", "HTTPS/JSON")
+Rel_D(telegram_in, webhook_route, "Update", "HTTPS POST /webhook/telegram")
+Rel_R(composition_root, webhook_route, "монтирует")
 
-' Запуск приложения
-Rel_U(composition_root, webhook_route, "При старте: монтирует под /webhook", "Hono route()")
-Rel_U(composition_root, commands_use_case, "При старте: регистрирует команды", "register()")
-Rel_R(composition_root, telegram_adapter, "При старте: регистрирует вебхук", "setWebhook")
+Rel_D(webhook_route, weather_use_case, "/weather")
+Rel_D(webhook_route, commands_use_case, "/start")
+Rel_D(webhook_route, echo_use_case, "текст")
+Rel_D(webhook_route, currency_use_case, "/convert")
+
+Rel_D(weather_use_case, open_meteo_adapter, "findCity, getCurrentWeather")
+Rel_D(weather_use_case, telegram_adapter, "sendMessage")
+Rel_D(commands_use_case, telegram_adapter, "sendMessage")
+Rel_D(echo_use_case, telegram_adapter, "sendMessage")
+Rel_D(currency_use_case, telegram_adapter, "sendMessage")
+Rel_D(currency_use_case, frankfurter_adapter, "getRate")
+
+Rel_D(open_meteo_adapter, open_meteo, "HTTPS/JSON")
+Rel_D(telegram_adapter, telegram_out, "HTTPS/JSON")
+Rel_D(frankfurter_adapter, frankfurter, "HTTPS/JSON")
+
+Lay_R(weather_use_case, commands_use_case)
+Lay_R(commands_use_case, echo_use_case)
+Lay_R(echo_use_case, currency_use_case)
+Lay_R(open_meteo_adapter, telegram_adapter)
+Lay_R(telegram_adapter, frankfurter_adapter)
+Lay_R(open_meteo, telegram_out)
+Lay_R(telegram_out, frankfurter)
 
 legend right
   <color:#000000><b>Легенда</b></color>
@@ -69,5 +71,4 @@ legend right
   |<#FFFFFF><color:#444444> - - -  Граница контейнера </color>|
   |<#FFFFFF><color:#444444> ───▶  Вызов: от вызывающего к вызываемому </color>|
 endlegend
-
 @enduml
