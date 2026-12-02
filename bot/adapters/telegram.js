@@ -13,6 +13,18 @@ export const telegram = {
     if (!data.ok) throw new Error(`setWebhook failed: ${data.description}`);
   },
 
+  async setMyCommands(commands) {
+    const response = await fetch(`${API_URL}/setMyCommands`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        commands: commands.map(({ name, description }) => ({ command: name, description })),
+      }),
+    });
+    const data = await response.json();
+    if (!data.ok) throw new Error(`setMyCommands failed: ${data.description}`);
+  },
+
   async sendMessage(chatId, text) {
     await fetch(`${API_URL}/sendMessage`, {
       method: 'POST',
