@@ -1,11 +1,9 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { serve } from '@hono/node-server';
 import { Hono } from 'hono';
-import { adapter } from '../adapters/telegram.js';
 import { application } from '../application/echo.js';
 import { env } from '../env.js';
 
-const WEBHOOK_PATH = '/webhook/telegram';
+export const WEBHOOK_PATH = '/webhook/telegram';
 
 // Constant-time comparison; hashing makes lengths equal, as timingSafeEqual requires
 const sha256 = (value) => createHash('sha256').update(value).digest();
@@ -30,9 +28,4 @@ app.post(WEBHOOK_PATH, async (c) => {
   return c.body(null, 200);
 });
 
-export const presentation = {
-  async start() {
-    serve({ fetch: app.fetch, port: env.PORT });
-    await adapter.setWebhook(new URL(WEBHOOK_PATH, env.WEBHOOK_URL).href, env.TELEGRAM_WEBHOOK_SECRET);
-  },
-};
+export const presentation = { app };

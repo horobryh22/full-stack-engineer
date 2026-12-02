@@ -8,11 +8,11 @@ We follow separation of concerns with Clean Architecture naming, cut down to thr
 
 | Folder | Layer | Responsibility |
 |---|---|---|
-| `presentation/` | Presentation | Entry from the outside world: receiving Telegram updates (Hono webhook route), parsing and filtering them, mapping to plain input (`{ chatId, text }`), calling application |
+| `presentation/` | Presentation | Entry from the outside world: receiving Telegram updates (Hono webhook route, exported as `app`), parsing and filtering them, mapping to plain input (`{ chatId, text }`), calling application |
 | `application/` | Application | Use cases: what the bot does in response to input. Knows nothing about Telegram's update format |
 | `adapters/` | Adapters | Talking to external systems: Telegram HTTP API, request/response formats |
 
-`index.js` is only the entry point: it imports presentation and starts it. `env.js` is the single source of configuration, not a layer.
+`index.js` is the composition root, not a layer: it starts the HTTP server (`serve` from `@hono/node-server`) with the Hono app from presentation and runs startup actions (`setWebhook` via the adapter). It may import from any layer. Presentation only defines routes and exports the app (`export const presentation = { app }`), it never starts the server, so routes can be tested with `app.request()` without a port or network. `env.js` is the single source of configuration, not a layer.
 
 ## Rules
 
