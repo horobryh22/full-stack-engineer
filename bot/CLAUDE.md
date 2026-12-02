@@ -12,11 +12,11 @@ We follow separation of concerns with Clean Architecture naming, cut down to thr
 | `application/` | Application | Use cases: what the bot does in response to input. Knows nothing about Telegram's update format |
 | `adapters/` | Adapters | Talking to external systems: Telegram HTTP API, request/response formats |
 
-`index.js` is the composition root, not a layer: it starts the HTTP server (`serve` from `@hono/node-server`) with the Hono app from presentation and runs startup actions (`setWebhook` via the adapter). It may import from any layer. Presentation only defines routes and exports the app (`export const presentation = { app }`), it never starts the server, so routes can be tested with `app.request()` without a port or network. `env.js` is the single source of configuration, not a layer.
+`index.js` is the composition root, not a layer: it starts the HTTP server (`serve` from `@hono/node-server`) with the Hono app from presentation and runs startup actions (`setWebhook` via the adapter). It may import from any layer. Presentation only defines routes and exports the app (`export const webhook = { app }`), it never starts the server, so routes can be tested with `app.request()` without a port or network. `env.js` is the single source of configuration, not a layer.
 
 ## Rules
 
-- No classes. Each module exports an object literal with methods (`export const application = { ... }`).
+- No classes. Each module exports an object literal with methods, named after its file (`application/echo.js` -> `export const echo = { ... }`, `adapters/telegram.js` -> `telegram`), not after the layer: generic names like `application` or `adapter` would collide once a layer has several modules.
 - No dependency inversion and no dependency injection: modules import what they need directly.
 - Allowed imports: presentation -> application, adapters; application -> adapters. Adapters import nothing from other layers. Application never imports presentation.
 - Telegram-specific shapes (`update`, `message.chat.id`, `chat_id`) stay in presentation (incoming) or adapters (outgoing); application works with plain values.

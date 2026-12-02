@@ -2,7 +2,7 @@ import { env } from '../env.js';
 
 const API_URL = `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}`;
 
-export const adapter = {
+export const telegram = {
   async setWebhook(url, secretToken) {
     const response = await fetch(`${API_URL}/setWebhook`, {
       method: 'POST',

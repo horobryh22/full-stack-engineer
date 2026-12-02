@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { Hono } from 'hono';
-import { application } from '../application/echo.js';
+import { echo } from '../application/echo.js';
 import { env } from '../env.js';
 
 export const WEBHOOK_PATH = '/webhook/telegram';
@@ -22,10 +22,10 @@ app.post(WEBHOOK_PATH, async (c) => {
   console.log(JSON.stringify(message, null, 2));
 
   if (message?.text) {
-    application.echoMessage({ chatId: message.chat.id, text: message.text });
+    echo.reply({ chatId: message.chat.id, text: message.text });
   }
 
   return c.body(null, 200);
 });
 
-export const presentation = { app };
+export const webhook = { app };
