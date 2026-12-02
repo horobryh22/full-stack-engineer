@@ -17,7 +17,7 @@ This skill is distinct from:
 - `in-arch-c4-diagrams` — static structure (Levels 1–3)
 - `in-arch-deployment-diagram` — supplementary Deployment view (containers on infrastructure)
 - `in-arch-sequence-for-usecase` — component/layer-level technical sequence inside one container, generated from code
-- `in-arch-use-case-diagrams` (not installed in this project) — business-level black-box scenarios
+- `in-arch-use-case-diagrams` — business-level black-box scenarios
 
 The sequence diagram produced here stays at the **container level** (same participants as the communication one) — it is NOT the code-level sequence from `in-arch-sequence-for-usecase`.
 
@@ -29,7 +29,7 @@ Look in `docs/use-cases/**/uc-*.puml`. Each use case file → one pair of dynami
 
 If no use cases exist, ask the user to:
 1. provide scenarios in plain text, OR
-2. first run `/in-arch-use-case-diagrams` (not installed in this project) to generate them.
+2. first run `/in-arch-use-case-diagrams` to generate them.
 
 Also read `docs/architecture/c4-2-container.puml` to know which containers to draw between. If C2 doesn't exist, run `/in-arch-c4-diagrams` first.
 
