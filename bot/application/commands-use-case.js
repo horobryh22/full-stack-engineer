@@ -3,6 +3,7 @@ import { telegram } from '../adapters/telegram.js';
 const COMMANDS = [
   { name: 'start', description: 'Начать диалог и показать список команд' },
   { name: 'weather', description: 'Погода в городе сейчас: /weather Минск' },
+  { name: 'convert', description: 'Перевести сумму в доллары: /convert 100 EUR' },
 ];
 
 export const commandsUseCase = {
