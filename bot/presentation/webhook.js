@@ -3,15 +3,14 @@ import { Hono } from 'hono';
 import { echo } from '../application/echo.js';
 import { env } from '../env.js';
 
-export const WEBHOOK_PATH = '/webhook/telegram';
+export const WEBHOOK_PATH = '/telegram';
 
-// Constant-time comparison; hashing makes lengths equal, as timingSafeEqual requires
 const sha256 = (value) => createHash('sha256').update(value).digest();
 const SECRET_HASH = sha256(env.TELEGRAM_WEBHOOK_SECRET);
 
-const app = new Hono();
+export const webhook = new Hono();
 
-app.post(WEBHOOK_PATH, async (c) => {
+webhook.post('/telegram', async (c) => {
   const token = c.req.header('X-Telegram-Bot-Api-Secret-Token') ?? '';
   if (!timingSafeEqual(sha256(token), SECRET_HASH)) {
     return c.text('Unauthorized', 401);
@@ -27,5 +26,3 @@ app.post(WEBHOOK_PATH, async (c) => {
 
   return c.body(null, 200);
 });
-
-export const webhook = { app };

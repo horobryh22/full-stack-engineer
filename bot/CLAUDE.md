@@ -8,15 +8,15 @@ We follow separation of concerns with Clean Architecture naming, cut down to thr
 
 | Folder | Layer | Responsibility |
 |---|---|---|
-| `presentation/` | Presentation | Entry from the outside world: receiving Telegram updates (Hono webhook route, exported as `app`), parsing and filtering them, mapping to plain input (`{ chatId, text }`), calling application |
+| `presentation/` | Presentation | Entry from the outside world: receiving Telegram updates (Hono webhook route group, exported as a Hono app), parsing and filtering them, mapping to plain input (`{ chatId, text }`), calling application |
 | `application/` | Application | Use cases: what the bot does in response to input. Knows nothing about Telegram's update format |
 | `adapters/` | Adapters | Talking to external systems: Telegram HTTP API, request/response formats |
 
-`index.js` is the composition root, not a layer: it starts the HTTP server (`serve` from `@hono/node-server`) with the Hono app from presentation and runs startup actions (`setWebhook` via the adapter). It may import from any layer. Presentation only defines routes and exports the app (`export const webhook = { app }`), it never starts the server, so routes can be tested with `app.request()` without a port or network. `env.js` is the single source of configuration, not a layer.
+`index.js` is the composition root, not a layer: it creates the root Hono app, mounts each presentation module's sub-app at its prefix (`app.route('/webhook', webhook)`), starts the HTTP server (`serve` from `@hono/node-server`) and runs startup actions (`setWebhook` via the adapter). It may import from any layer. Each presentation module is one route group: it exports its own Hono app under the file's name, with no wrapper object (`export const webhook = new Hono()`), and declares routes relative to its prefix. It never starts the server or knows its prefix, so routes can be tested with `webhook.request()` without a port or network. A new route group gets its own file in `presentation/` and one `.route()` line in `index.js`; new routes of an existing group go into its app. `env.js` is the single source of configuration, not a layer.
 
 ## Rules
 
-- No classes. Each module exports an object literal with methods, named after its file (`application/echo.js` -> `export const echo = { ... }`, `adapters/telegram.js` -> `telegram`), not after the layer: generic names like `application` or `adapter` would collide once a layer has several modules.
+- No classes. Each application and adapter module exports an object literal with methods, named after its file (`application/echo.js` -> `export const echo = { ... }`, `adapters/telegram.js` -> `telegram`), not after the layer: generic names like `application` or `adapter` would collide once a layer has several modules.
 - No dependency inversion and no dependency injection: modules import what they need directly.
 - Allowed imports: presentation -> application, adapters; application -> adapters. Adapters import nothing from other layers. Application never imports presentation.
 - Telegram-specific shapes (`update`, `message.chat.id`, `chat_id`) stay in presentation (incoming) or adapters (outgoing); application works with plain values.
