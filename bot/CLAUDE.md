@@ -16,7 +16,7 @@ We follow separation of concerns with Clean Architecture naming, cut down to thr
 
 ## Rules
 
-- No classes. Each application and adapter module exports an object literal with methods, named after its file in camelCase (`application/echo-use-case.js` -> `export const echoUseCase = { ... }`, `adapters/telegram.js` -> `telegram`), not after the layer: generic names like `application` or `adapter` would collide once a layer has several modules.
+- No classes. Each application and adapter module exports an object literal with methods, named after its file in camelCase (`application/weather-use-case.js` -> `export const weatherUseCase = { ... }`, `adapters/telegram.js` -> `telegram`), not after the layer: generic names like `application` or `adapter` would collide once a layer has several modules.
 - Use case modules in `application/` carry the `-use-case` suffix in the file name and `UseCase` in the export (`commands-use-case.js` -> `commandsUseCase`), so call sites show at a glance that they invoke a use case.
 - No dependency inversion and no dependency injection: modules import what they need directly.
 - Allowed imports: presentation -> application, adapters; application -> adapters. Adapters import nothing from other layers. Application never imports presentation.

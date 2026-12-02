@@ -6,16 +6,18 @@ const COMMANDS = [
   { name: 'convert', description: 'Перевести сумму в доллары: /convert 100 EUR' },
 ];
 
+const commandList = () => COMMANDS.map(({ name, description }) => `/${name} — ${description}`).join('\n');
+
 export const commandsUseCase = {
   register() {
     return telegram.setMyCommands(COMMANDS);
   },
 
   start({ chatId, firstName }) {
-    const list = COMMANDS.map(({ name, description }) => `/${name} — ${description}`).join('\n');
-    void telegram.sendMessage(
-      chatId,
-      `Привет, ${firstName}! Я повторяю всё, что ты мне напишешь.\n\nКоманды:\n${list}`,
-    );
+    void telegram.sendMessage(chatId, `Привет, ${firstName}!\n\nКоманды:\n${commandList()}`);
+  },
+
+  unknown({ chatId }) {
+    void telegram.sendMessage(chatId, `Не знаю такую команду. Доступные команды:\n${commandList()}`);
   },
 };

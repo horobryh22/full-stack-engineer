@@ -19,8 +19,7 @@ Container_Boundary(bot, "Echo Bot — Node.js 22, Hono") {
     Component(webhook_route, "Webhook Route", "presentation/webhook.js", "Проверяет секрет, разбирает Update и по команде выбирает use case")
 
     Component(weather_use_case, "Weather Use Case", "application/weather-use-case.js", "/weather <город>: текущая погода")
-    Component(commands_use_case, "Commands Use Case", "application/commands-use-case.js", "/start: приветствие и список команд; каталог команд")
-    Component(echo_use_case, "Echo Use Case", "application/echo-use-case.js", "Остальной текст: эхо через 5 с")
+    Component(commands_use_case, "Commands Use Case", "application/commands-use-case.js", "/start: приветствие и список команд; на остальной текст — подсказка; каталог команд")
     Component(currency_use_case, "Currency Use Case", "application/currency-use-case.js", "/convert <сумма> <валюта>: сумма в USD по курсу ЕЦБ")
 
     Component(open_meteo_adapter, "Open-Meteo Adapter", "adapters/open-meteo.js", "findCity, getCurrentWeather")
@@ -41,14 +40,12 @@ Rel_D(telegram_in, webhook_route, "Update", "HTTPS POST /webhook/telegram")
 Rel_R(composition_root, webhook_route, "монтирует")
 
 Rel_D(webhook_route, weather_use_case, "/weather")
-Rel_D(webhook_route, commands_use_case, "/start")
-Rel_D(webhook_route, echo_use_case, "текст")
+Rel_D(webhook_route, commands_use_case, "/start, остальной текст")
 Rel_D(webhook_route, currency_use_case, "/convert")
 
 Rel_D(weather_use_case, open_meteo_adapter, "findCity, getCurrentWeather")
 Rel_D(weather_use_case, telegram_adapter, "sendMessage")
 Rel_D(commands_use_case, telegram_adapter, "sendMessage")
-Rel_D(echo_use_case, telegram_adapter, "sendMessage")
 Rel_D(currency_use_case, telegram_adapter, "sendMessage")
 Rel_D(currency_use_case, frankfurter_adapter, "getRate")
 
@@ -57,8 +54,7 @@ Rel_D(telegram_adapter, telegram_out, "HTTPS/JSON")
 Rel_D(frankfurter_adapter, frankfurter, "HTTPS/JSON")
 
 Lay_R(weather_use_case, commands_use_case)
-Lay_R(commands_use_case, echo_use_case)
-Lay_R(echo_use_case, currency_use_case)
+Lay_R(commands_use_case, currency_use_case)
 Lay_R(open_meteo_adapter, telegram_adapter)
 Lay_R(telegram_adapter, frankfurter_adapter)
 Lay_R(open_meteo, telegram_out)

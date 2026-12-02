@@ -8,7 +8,7 @@ skinparam ranksep 110
 
 title Диаграмма контейнеров — Telegram Echo Bot
 
-Person(user, "Пользователь Telegram", "Начинает диалог командой /start, запрашивает погоду командой /weather <город>, переводит сумму в доллары командой /convert <сумма> <валюта>, пишет боту текстовые сообщения и получает их эхо")
+Person(user, "Пользователь Telegram", "Начинает диалог командой /start, запрашивает погоду командой /weather <город>, переводит сумму в доллары командой /convert <сумма> <валюта>")
 
 System_Ext(telegram_api, "Telegram Bot API", "Платформа Telegram: доставляет обновления боту и отправляет его ответы пользователям")
 
@@ -17,7 +17,7 @@ System_Ext(open_meteo, "Open-Meteo API", "Бесплатный погодный 
 System_Ext(frankfurter, "Frankfurter API", "Бесплатные курсы валют ЕЦБ без ключа")
 
 System_Boundary(echo_bot_system, "Telegram Echo Bot") {
-    Container(bot, "Echo Bot", "Node.js 22, Hono, @hono/node-server", "HTTP-сервер вебхука: принимает обновления от Telegram, проверяет секрет; на /start приветствует и показывает список команд, на /weather <город> отвечает текущей погодой, на /convert <сумма> <валюта> — суммой в USD по курсу ЕЦБ, на остальной текст через 5 секунд отвечает эхом")
+    Container(bot, "Echo Bot", "Node.js 22, Hono, @hono/node-server", "HTTP-сервер вебхука: принимает обновления от Telegram, проверяет секрет; на /start приветствует и показывает список команд, на /weather <город> отвечает текущей погодой, на /convert <сумма> <валюта> — суммой в USD по курсу ЕЦБ, на остальной текст — подсказкой со списком команд")
 }
 
 Rel_D(user, telegram_api, "Отправляет сообщение боту", "Telegram-клиент, MTProto")

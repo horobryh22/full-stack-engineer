@@ -2,7 +2,6 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { Hono } from 'hono';
 import { commandsUseCase } from '../application/commands-use-case.js';
 import { currencyUseCase } from '../application/currency-use-case.js';
-import { echoUseCase } from '../application/echo-use-case.js';
 import { weatherUseCase } from '../application/weather-use-case.js';
 import { env } from '../env.js';
 
@@ -34,7 +33,7 @@ webhook.post('/telegram', async (c) => {
       const [amount = '', currency = ''] = args.trim().split(/\s+/);
       void currencyUseCase.convert({ chatId: message.chat.id, amount, currency });
     } else {
-      echoUseCase.reply({ chatId: message.chat.id, text: message.text });
+      commandsUseCase.unknown({ chatId: message.chat.id });
     }
   }
 
