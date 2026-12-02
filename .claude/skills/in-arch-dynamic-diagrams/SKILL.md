@@ -64,6 +64,9 @@ Build the numbered flow **once** (Step 3 of the Workflow), then render it in bot
 @startuml C4_Dynamic_<PascalCaseScenario>
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/v2.14.0/C4_Dynamic.puml
 
+hide stereotype
+skinparam linetype polyline
+
 title Dynamic Diagram (Communication) — <Scenario title> (Container Level)
 
 ' Actors involved in this scenario
@@ -76,16 +79,28 @@ System_Ext(...)
 Container(...)
 ContainerDb(...)
 
-Rel(a, b, "1. ...")
-Rel(b, a, "2. resp: ...")
-Rel(...)
+' Rel_D / Rel_R / Rel_L: lay the steps out in reading order (top-down or left-right)
+Rel_R(a, b, "1. ...")
+Rel_L(b, a, "2. resp: ...")
+Rel_D(...)
 
-SHOW_LEGEND()
+legend right
+  <color:#000000><b>Legend</b></color>
+  |<#08427B><color:#FFFFFF> Person </color>|
+  |<#438DD5><color:#FFFFFF> Container (ours) </color>|
+  |<#999999><color:#FFFFFF> External system </color>|
+  |<#FFFFFF><color:#444444> ───▶  N. Scenario step in number order; "resp:" is the answer to an earlier step </color>|
+endlegend
 
 @enduml
 ```
 
 Use a unique `@startuml` name per file (e.g. `@startuml C4_Dynamic_NewConversation`).
+
+**Layout and legend (communication style):**
+- No `SHOW_LEGEND()` / `LAYOUT_WITH_LEGEND()`: in C4-PlantUML v2.14.0 the built-in legend prefixes every row with the `<U+25AF>` glyph, so it renders as empty squares and a bare `▯`. Use `hide stereotype` after the `!include` and the custom `legend right` table from the template: one row per element kind present, C4 colors (person `#08427B`, container / database `#438DD5`, external `#999999`), explicit text color in every row and in the title (the C4 skin makes legend text white). Legend text in the diagram's language.
+- `skinparam linetype polyline` (not `ortho`: it puts labels on top of elements) and directional `Rel_D` / `Rel_R` / `Rel_L` / `Rel_U`, so the numbered steps read in one direction; pin positions with `Lay_R` / `Lay_D` if needed. Keep labels short; raise `skinparam nodesep` / `ranksep` when labels collide.
+- After rendering, open each PNG (Read tool) before deleting it and fix crossings, long arcs and overlapping labels.
 
 ### Style B — Sequence diagram
 

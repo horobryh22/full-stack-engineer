@@ -58,15 +58,24 @@ docs/architecture/
 @startuml C4_Context
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/v2.14.0/C4_Context.puml
 
+hide stereotype
+skinparam linetype polyline
+
 title System Context Diagram — [System Name]
 
 Person(alias, "Name", "Description")
 System(alias, "Name", "Description")
 System_Ext(alias, "Name", "Description")
 
-Rel(from, to, "description")
+Rel_D(from, to, "description")
 
-SHOW_LEGEND()
+legend right
+  <color:#000000><b>Legend</b></color>
+  |<#08427B><color:#FFFFFF> Person </color>|
+  |<#1168BD><color:#FFFFFF> Our system </color>|
+  |<#999999><color:#FFFFFF> External system </color>|
+  |<#FFFFFF><color:#444444> ───▶  Request or call: from initiator to receiver </color>|
+endlegend
 
 @enduml
 ```
@@ -78,13 +87,16 @@ SHOW_LEGEND()
 - Keep descriptions business-level, not technical
 - Every `Rel()` should represent a runtime data exchange or user interaction
 - Level 1 relationships have no technology argument; on Level 2 and 3 every `Rel()` takes a 4th argument with the protocol or technology
-- Every C4 diagram ends with `SHOW_LEGEND()` before `@enduml`
+- Every C4 diagram has `hide stereotype` + `skinparam linetype polyline` after the `!include` and ends with a custom `legend right` table, never the built-in legend macro — see **Layout and Legend**
 
 ## Level 2 — Container
 
 ```plantuml
 @startuml C4_Container
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/v2.14.0/C4_Container.puml
+
+hide stereotype
+skinparam linetype polyline
 
 title Container Diagram — [System Name]
 
@@ -93,9 +105,17 @@ System_Boundary(system, "System Name") {
     ContainerDb(alias, "Name", "Tech", "Description")
 }
 
-Rel(from, to, "description", "Protocol, e.g. HTTPS/JSON, SQL")
+' Rel_D for the main flow, Rel_R / Rel_L for peers on one row
+Rel_D(from, to, "description", "Protocol, e.g. HTTPS/JSON, SQL")
 
-SHOW_LEGEND()
+legend right
+  <color:#000000><b>Legend</b></color>
+  |<#08427B><color:#FFFFFF> Person </color>|
+  |<#438DD5><color:#FFFFFF> Container (ours) </color>|
+  |<#999999><color:#FFFFFF> External system </color>|
+  |<#FFFFFF><color:#444444> - - -  System boundary </color>|
+  |<#FFFFFF><color:#444444> ───▶  Request or call: from initiator to receiver </color>|
+endlegend
 
 @enduml
 ```
@@ -116,6 +136,9 @@ SHOW_LEGEND()
 @startuml C4_Component_<ContainerName>
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/v2.14.0/C4_Component.puml
 
+hide stereotype
+skinparam linetype polyline
+
 title Component Diagram — <Container Name>
 
 System_Ext(...)
@@ -126,10 +149,17 @@ Container_Boundary(this_container, "<Container Name>") {
     Component(comp_b, "Name", "Tech", "Description")
 }
 
-Rel(comp_a, comp_b, "...", "Tech, e.g. function call")
-Rel(comp_a, db, "...", "SQL")
+Rel_D(comp_a, comp_b, "...", "Tech, e.g. function call")
+Rel_R(comp_a, db, "...", "SQL")
 
-SHOW_LEGEND()
+legend right
+  <color:#000000><b>Legend</b></color>
+  |<#85BBF0><color:#000000> Component (our code) </color>|
+  |<#438DD5><color:#FFFFFF> Container (ours) </color>|
+  |<#999999><color:#FFFFFF> External system </color>|
+  |<#FFFFFF><color:#444444> - - -  Container boundary </color>|
+  |<#FFFFFF><color:#444444> ───▶  Call or import: from caller to callee </color>|
+endlegend
 
 @enduml
 ```
@@ -141,6 +171,9 @@ When a container has multiple distinct feature areas, group its components into 
 ```plantuml
 @startuml C4_Component_WebAdmin
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/v2.14.0/C4_Component.puml
+
+hide stereotype
+skinparam linetype polyline
 
 title Component Diagram — Web Admin
 
@@ -163,7 +196,13 @@ Container_Boundary(admin, "Web Admin — Next.js SPA") {
     }
 }
 
-SHOW_LEGEND()
+legend right
+  <color:#000000><b>Legend</b></color>
+  |<#85BBF0><color:#000000> Component (our code) </color>|
+  |<#438DD5><color:#FFFFFF> Container (ours) </color>|
+  |<#FFFFFF><color:#444444> - - -  Container boundary / module </color>|
+  |<#FFFFFF><color:#444444> ───▶  Call or import: from caller to callee </color>|
+endlegend
 
 @enduml
 ```
@@ -219,6 +258,35 @@ Naming a component after a domain concept is fine — `"Create Order Use Case"`,
 
 - **Level 1 (System Context)** descriptions stay business-level — this mandate applies to Container and Component levels only.
 - **Module boundaries** (`Boundary(..., "Module")`) are structural groupings, not Containers/Components — they have no tech slot and are unaffected. Grouping components by feature area (Auth / Clients / Knowledge Base) remains correct.
+
+## Layout and Legend
+
+Graphviz lays out C4-PlantUML on its own: without guidance it draws long curved splines, crosses arrows and mixes directions. The built-in legend is also unusable.
+
+### Do not use `SHOW_LEGEND()` / `LAYOUT_WITH_LEGEND()` / `SHOW_FLOATING_LEGEND()`
+
+C4-PlantUML v2.14.0 (latest) prefixes every legend row with the `<U+25AF>` glyph as a "border swatch": colored rows show empty squares and boundary rows show a bare `▯` instead of a dashed line. It looks broken. Instead:
+
+- Put `hide stereotype` right after the `!include` (the legend macro used to hide the `«container»` / `«external_system»` labels; without it they appear on every element).
+- End the diagram with a custom `legend right ... endlegend` table (see the templates). One row per element kind actually present on this diagram, using the C4 default colors: person `#08427B`, our system `#1168BD`, container / database `#438DD5`, component `#85BBF0` (black text), external system/person `#999999`, boundary `- - -`, deployment node `▭`.
+- Set the text color explicitly in every row and in the title (`<color:#000000>`): the C4 skin makes legend text white, so rows without a background become invisible.
+- The last row states what an arrow means (see below).
+- Legend text in the same language as the diagram.
+
+### One meaning for every arrow
+
+On static and deployment diagrams an arrow always points **from the initiator of a request/call to its receiver**; for code-level relations that is also the import direction. Do not draw a separate arrow for a response or "data flowing back". A two-way interaction is two arrows, each from its own initiator (e.g. Telegram → bot: webhook POST; bot → Telegram: sendMessage). Label each arrow with a verb phrase from the initiator's point of view.
+
+### Explicit directions instead of free splines
+
+- Add `skinparam linetype polyline` after the `!include`. Do not use `ortho`: with C4 labels it puts labels on top of elements.
+- Use directional macros for every relation: `Rel_D` for the main flow (top-down), `Rel_R` / `Rel_L` between peers on one row, `Rel_U` only for a short back link. Plain `Rel` only where the direction does not matter.
+- Placement: the main request chain in one column, external systems at the edge they connect from, an element that many others use (config, logger, shared DB) in a side column next to the middle of the chain. Pin positions with `Lay_R` / `Lay_D` when a direction macro is not enough.
+- Keep labels short (verb phrase + technology); move details into the element description. When labels of parallel arrows collide, raise `skinparam nodesep` (120–260) / `ranksep` (90–110).
+
+### Check the picture, not only the syntax
+
+After a successful render, open each PNG (Read tool) before deleting it and fix: crossing arrows, long arcs across the diagram, labels on top of elements or of each other, unreadable legend rows. Re-render until it reads cleanly.
 
 ## PlantUML General Rules
 
@@ -282,6 +350,9 @@ Before finishing, verify:
 - [ ] All files render independently
 - [ ] Every `.puml` was rendered to PNG to verify syntax, and the PNGs were deleted afterward
 - [ ] Relationships are consistent across all levels
+- [ ] No `SHOW_LEGEND()`: `hide stereotype` after the `!include` and a custom `legend right` table with explicit text colors and an arrow-meaning row
+- [ ] Every arrow points from initiator to receiver; no separate response arrows
+- [ ] `skinparam linetype polyline` and directional `Rel_D/Rel_R/Rel_L/Rel_U`; the rendered PNG was looked at: no crossings, long arcs or overlapping labels
 
 ## What's Next
 
