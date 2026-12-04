@@ -195,7 +195,7 @@ end note
 
 After writing the `.puml` files, render each one to PNG to confirm the PlantUML syntax is valid — a file that fails to render is broken no matter how correct the source looks.
 
-1. Render every generated `.puml` to PNG, in Docker (no local Java or `plantuml` binary; 1.2024.7 is the version Confluence uses): `docker run --rm -v "$PWD":/data plantuml/plantuml:1.2024.7 -tpng /data/<file>.puml`, one call per file or a glob relative to `/data` (`"/data/docs/use-cases/**/*.puml"`).
+1. Render every generated `.puml` to PNG, e.g. `plantuml -tpng docs/use-cases/**/*.puml` (or per-file `plantuml -tpng <file>.puml`). If PlantUML is not installed locally, fall back to any available renderer (Docker image `plantuml/plantuml`, the PlantUML server, etc.).
 2. If a render fails, read the error, fix the `.puml` source, and re-render until every file succeeds.
 3. **Delete the generated PNG files once rendering succeeds** — they are only a syntax check, not an artifact of this skill. Leave only the `.puml` sources.
 

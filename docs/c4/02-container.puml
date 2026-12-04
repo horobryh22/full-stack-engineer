@@ -6,9 +6,9 @@ skinparam linetype polyline
 skinparam nodesep 260
 skinparam ranksep 110
 
-title Диаграмма контейнеров — Telegram Echo Bot
+title Диаграмма контейнеров — Telegram Assistant Bot
 
-Person(user, "Пользователь Telegram", "Начинает диалог командой /start, запрашивает погоду командой /weather <город>, переводит сумму в доллары командой /convert <сумма> <валюта>")
+Person(user, "Пользователь Telegram", "Запускает бота через /start, конвертирует суммы между валютами через /convert, запрашивает текущую погоду через /weather и получает подсказку при непонятном вводе")
 
 System_Ext(telegram_api, "Telegram Bot API", "Платформа Telegram: доставляет обновления боту и отправляет его ответы пользователям")
 
@@ -16,15 +16,15 @@ System_Ext(open_meteo, "Open-Meteo API", "Бесплатный погодный 
 
 System_Ext(frankfurter, "Frankfurter API", "Бесплатные курсы валют ЕЦБ без ключа")
 
-System_Boundary(echo_bot_system, "Telegram Echo Bot") {
-    Container(bot, "Echo Bot", "Node.js 22, Hono, @hono/node-server", "HTTP-сервер вебхука: принимает обновления от Telegram, проверяет секрет; на /start приветствует и показывает список команд, на /weather <город> отвечает текущей погодой, на /convert <сумма> <валюта> — суммой в USD по курсу ЕЦБ, на остальной текст — подсказкой со списком команд")
+System_Boundary(assistant_bot_system, "Telegram Assistant Bot") {
+    Container(bot, "Assistant Bot", "Node.js 22, Hono, @hono/node-server", "HTTP-сервер вебхука: принимает обновления от Telegram, проверяет секрет; /start — приветствие с примерами /convert и /weather; /convert <сумма> <из валюты> <в валюту> — результат, дата и курс; /weather <город> — текущая погода; непонятный ввод — подсказка с /convert и /weather")
 }
 
 Rel_D(user, telegram_api, "Отправляет сообщение боту", "Telegram-клиент, MTProto")
 Rel_R(telegram_api, bot, "Доставляет обновление (Update)", "HTTPS POST /webhook/telegram, JSON, секрет в заголовке")
 Rel_L(bot, telegram_api, "Регистрирует вебхук и меню команд, отправляет ответы", "HTTPS/JSON: setWebhook, setMyCommands, sendMessage")
 Rel_D(bot, open_meteo, "Ищет город и запрашивает текущую погоду", "HTTPS/JSON: geocoding search, forecast")
-Rel_D(bot, frankfurter, "Запрашивает курс валюты к USD", "HTTPS/JSON: latest")
+Rel_D(bot, frankfurter, "Запрашивает курс между двумя валютами", "HTTPS/JSON: GET /v2/rate/{base}/{quote}")
 
 legend right
   <color:#000000><b>Легенда</b></color>

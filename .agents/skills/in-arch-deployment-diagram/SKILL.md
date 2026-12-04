@@ -144,7 +144,7 @@ On static and deployment diagrams an arrow always points **from the initiator of
 
 ### Check the picture, not only the syntax
 
-After a successful render, open each PNG (Read tool) before deleting it and fix: crossing arrows, long arcs across the diagram, labels on top of elements or of each other, unreadable legend rows. Re-render until it reads cleanly.
+After a successful render, open each PNG before deleting it and fix: crossing arrows, long arcs across the diagram, labels on top of elements or of each other, unreadable legend rows. Re-render until it reads cleanly.
 
 ## Technology labels are mandatory
 
