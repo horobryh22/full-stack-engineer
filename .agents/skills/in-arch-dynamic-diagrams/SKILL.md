@@ -29,9 +29,9 @@ Look in `docs/use-cases/**/uc-*.puml`. Each use case file → one pair of dynami
 
 If no use cases exist, ask the user to:
 1. provide scenarios in plain text, OR
-2. first run `/in-arch-use-case-diagrams` to generate them.
+2. first run `in-arch-use-case-diagrams` to generate them.
 
-Also read `docs/architecture/c4-2-container.puml` to know which containers to draw between. If C2 doesn't exist, run `/in-arch-c4-diagrams` first.
+Also read `docs/architecture/c4-2-container.puml` to know which containers to draw between. If C2 doesn't exist, run `in-arch-c4-diagrams` first.
 
 ## Step 2 — File Layout
 
@@ -100,7 +100,7 @@ Use a unique `@startuml` name per file (e.g. `@startuml C4_Dynamic_NewConversati
 **Layout and legend (communication style):**
 - No `SHOW_LEGEND()` / `LAYOUT_WITH_LEGEND()`: in C4-PlantUML v2.14.0 the built-in legend prefixes every row with the `<U+25AF>` glyph, so it renders as empty squares and a bare `▯`. Use `hide stereotype` after the `!include` and the custom `legend right` table from the template: one row per element kind present, C4 colors (person `#08427B`, container / database `#438DD5`, external `#999999`), explicit text color in every row and in the title (the C4 skin makes legend text white). Legend text in the diagram's language.
 - `skinparam linetype polyline` (not `ortho`: it puts labels on top of elements) and directional `Rel_D` / `Rel_R` / `Rel_L` / `Rel_U`, so the numbered steps read in one direction; pin positions with `Lay_R` / `Lay_D` if needed. Keep labels short; raise `skinparam nodesep` / `ranksep` when labels collide.
-- After rendering, open each PNG (Read tool) before deleting it and fix crossings, long arcs and overlapping labels.
+- After rendering, open each PNG before deleting it and fix crossings, long arcs and overlapping labels.
 
 ### Style B — Sequence diagram
 
@@ -280,4 +280,4 @@ Subtype for this skill: `dynamic` (both the `.communication.puml` and the `.sequ
 
 After generating dynamic diagrams, suggest:
 
-> Динамические диаграммы готовы. Если в процессе всплыли связи, которых нет в `c4-2-container.puml` — обновите контейнерную диаграмму через `/in-arch-c4-diagrams`, чтобы dynamic и static оставались согласованными.
+> Динамические диаграммы готовы. Если в процессе всплыли связи, которых нет в `c4-2-container.puml` — обновите контейнерную диаграмму через `in-arch-c4-diagrams`, чтобы dynamic и static оставались согласованными.

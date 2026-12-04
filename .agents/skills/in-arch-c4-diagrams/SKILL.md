@@ -17,7 +17,7 @@ Ask the user to provide documentation files that describe the system. Say:
 
 > Укажите ссылки на документы (техническое задание, спецификации, требования), на основе которых нужно построить C4-диаграммы.
 
-Wait for the user to provide document paths. Read each document using the Read tool.
+Wait for the user to provide document paths. Read each document.
 
 If the user has already provided documents in the current conversation (via @ mentions or direct paths), proceed with those — do not ask again.
 
@@ -286,7 +286,7 @@ On static and deployment diagrams an arrow always points **from the initiator of
 
 ### Check the picture, not only the syntax
 
-After a successful render, open each PNG (Read tool) before deleting it and fix: crossing arrows, long arcs across the diagram, labels on top of elements or of each other, unreadable legend rows. Re-render until it reads cleanly.
+After a successful render, open each PNG before deleting it and fix: crossing arrows, long arcs across the diagram, labels on top of elements or of each other, unreadable legend rows. Re-render until it reads cleanly.
 
 ## PlantUML General Rules
 
@@ -359,6 +359,6 @@ Before finishing, verify:
 After the user reviews levels 1–3, suggest:
 
 > Диаграммы уровней 1–3 готовы. Дальше можно:
-> — `/in-arch-c4-code` — code-диаграммы (уровень 4) по каждому компоненту
-> — `/in-arch-deployment-diagram` — диаграмма развёртывания (где контейнеры работают на инфраструктуре)
-> — `/in-arch-dynamic-diagrams` — динамические диаграммы (нумерованные сценарии) по юзкейсам из `docs/use-cases/`
+> — `in-arch-c4-code` — code-диаграммы (уровень 4) по каждому компоненту
+> — `in-arch-deployment-diagram` — диаграмма развёртывания (где контейнеры работают на инфраструктуре)
+> — `in-arch-dynamic-diagrams` — динамические диаграммы (нумерованные сценарии) по юзкейсам из `docs/use-cases/`
