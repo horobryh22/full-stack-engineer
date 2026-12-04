@@ -6,7 +6,7 @@ skinparam linetype polyline
 skinparam nodesep 120
 skinparam ranksep 110
 
-title Диаграмма развёртывания — Telegram Echo Bot (локальное окружение)
+title Диаграмма развёртывания — Telegram Assistant Bot (локальное окружение)
 
 Person(user, "Пользователь Telegram", "Пишет боту текстовые сообщения и команды /start, /weather, /convert")
 
@@ -21,7 +21,7 @@ Deployment_Node(cf_edge, "Cloudflare Edge", "Cloudflare Quick Tunnel, публи
 Deployment_Node(dev_machine, "Машина разработчика", "macOS") {
     Deployment_Node(cloudflared, "cloudflared", "Cloudflare Tunnel client, npm run tunnel")
     Deployment_Node(node_runtime, "Node.js process", "Node.js 22, npm start / npm run dev, переменные из .env") {
-        Container(bot, "Echo Bot", "Node.js 22, Hono, @hono/node-server", "HTTP-сервер вебхука на localhost:PORT (по умолчанию 3000)")
+        Container(bot, "Assistant Bot", "Node.js 22, Hono, @hono/node-server", "HTTP-сервер вебхука на localhost:PORT (по умолчанию 3000)")
     }
 }
 
@@ -31,7 +31,7 @@ Rel_D(cf_edge, cloudflared, "Передаёт запрос в туннель", "
 Rel_R(cloudflared, bot, "Проксирует запрос", "HTTP localhost:3000")
 Rel_L(bot, telegram_api, "setWebhook и setMyCommands при старте, sendMessage для ответа", "HTTPS/JSON")
 Rel_D(bot, open_meteo, "Ищет город и текущую погоду по /weather", "HTTPS/JSON")
-Rel_D(bot, frankfurter, "Запрашивает курс валюты к USD по /convert", "HTTPS/JSON")
+Rel_D(bot, frankfurter, "Запрашивает курс между двумя валютами по /convert", "HTTPS/JSON: GET /v2/rate/{base}/{quote}")
 
 legend right
   <color:#000000><b>Легенда</b></color>

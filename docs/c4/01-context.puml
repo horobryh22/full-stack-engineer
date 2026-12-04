@@ -1,0 +1,33 @@
+@startuml C4_Context_AssistantBot
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/v2.14.0/C4_Context.puml
+
+hide stereotype
+skinparam linetype polyline
+skinparam nodesep 160
+skinparam ranksep 100
+
+title Диаграмма контекста — Telegram Assistant Bot
+
+Person(user, "Пользователь Telegram", "Запускает бота, конвертирует валюты, запрашивает текущую погоду и получает подсказку при непонятном вводе")
+
+System(assistant_bot, "Telegram Assistant Bot", "Приветствует пользователя, конвертирует суммы между валютами, показывает текущую погоду и подсказывает доступные действия")
+
+System_Ext(telegram, "Telegram", "Платформа доставки сообщений между пользователем и ботом")
+System_Ext(open_meteo, "Open-Meteo", "Внешний сервис геокодирования и текущей погоды")
+System_Ext(frankfurter, "Frankfurter", "Внешний сервис курсов валют")
+
+Rel_D(user, telegram, "Отправляет команды и сообщения боту")
+Rel_R(telegram, assistant_bot, "Доставляет команды и сообщения пользователя")
+Rel_L(assistant_bot, telegram, "Отправляет приветствия, ответы и подсказки пользователю")
+Rel_D(assistant_bot, open_meteo, "Запрашивает текущую погоду в городе")
+Rel_D(assistant_bot, frankfurter, "Запрашивает курс между двумя валютами")
+
+legend right
+  <color:#000000><b>Легенда</b></color>
+  |<#08427B><color:#FFFFFF> Пользователь </color>|
+  |<#1163BD><color:#FFFFFF> Наша система </color>|
+  |<#999999><color:#FFFFFF> Внешняя система </color>|
+  |<#FFFFFF><color:#444444> ───▶  Запрос: от инициатора к получателю </color>|
+endlegend
+
+@enduml
