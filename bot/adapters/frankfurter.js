@@ -8,6 +8,7 @@ export const frankfurter = {
       const { message } = await response.json();
       return { unknownCurrency: message.split(': ').pop() };
     }
+    if (response.status === 404) return { unknownCurrency: `${from}/${to}` };
     if (!response.ok) throw new Error(`Frankfurter request failed: ${response.status} ${url}`);
     const { rate, date } = await response.json();
     return { rate, date };

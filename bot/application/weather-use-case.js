@@ -28,6 +28,7 @@ const CONDITION_TEXT = {
   'light-snow-showers': 'слабый снегопад',
   'heavy-snow-showers': 'сильный снегопад',
   'thunderstorm': 'гроза',
+  'heavy-thunderstorm': 'сильная гроза',
   'thunderstorm-light-hail': 'гроза с небольшим градом',
   'thunderstorm-heavy-hail': 'гроза с сильным градом',
 };

@@ -30,6 +30,7 @@ const CONDITIONS = {
   86: 'heavy-snow-showers',
   95: 'thunderstorm',
   96: 'thunderstorm-light-hail',
+  97: 'heavy-thunderstorm',
   99: 'thunderstorm-heavy-hail',
 };
 
