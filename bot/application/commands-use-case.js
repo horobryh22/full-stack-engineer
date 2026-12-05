@@ -1,12 +1,18 @@
 import { telegram } from '../adapters/telegram.js';
 
 const COMMANDS = [
-  { name: 'start', description: 'Начать диалог и показать список команд' },
-  { name: 'weather', description: 'Погода в городе сейчас: /weather Минск' },
-  { name: 'convert', description: 'Перевести сумму в доллары: /convert 100 EUR' },
+  { name: 'start', description: 'Приветствие и примеры команд' },
+  {
+    name: 'convert',
+    description: 'Конвертация валют: /convert 100 USD EUR',
+    usage: '/convert <сумма> <из валюты> <в валюту> — конвертация, например /convert 100 USD EUR',
+  },
+  {
+    name: 'weather',
+    description: 'Погода в городе сейчас: /weather Минск',
+    usage: '/weather <город> — погода сейчас, например /weather Минск',
+  },
 ];
-
-const commandList = () => COMMANDS.map(({ name, description }) => `/${name} — ${description}`).join('\n');
 
 export const commandsUseCase = {
   register() {
@@ -14,10 +20,16 @@ export const commandsUseCase = {
   },
 
   start({ chatId, firstName }) {
-    void telegram.sendMessage(chatId, `Привет, ${firstName}!\n\nКоманды:\n${commandList()}`);
+    const name = firstName ? `, ${firstName}` : '';
+    return telegram.sendMessage(
+      chatId,
+      `👋 Привет${name}! Я умею конвертировать валюты и показывать погоду.\n` +
+        'Попробуй, например:\n/convert 100 USD EUR\n/weather Минск',
+    );
   },
 
   unknown({ chatId }) {
-    void telegram.sendMessage(chatId, `Не знаю такую команду. Доступные команды:\n${commandList()}`);
+    const usages = COMMANDS.filter(({ usage }) => usage).map(({ usage }) => usage);
+    return telegram.sendMessage(chatId, `Рад буду помочь, выбери команду:\n${usages.join('\n')}`);
   },
 };

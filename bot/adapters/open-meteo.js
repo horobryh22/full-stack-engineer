@@ -41,7 +41,7 @@ async function getJson(url) {
 
 export const openMeteo = {
   async findCity(name) {
-    const params = new URLSearchParams({ name, count: '1', language: 'ru' });
+    const params = new URLSearchParams({ name, count: '1', language: 'ru', format: 'json' });
     const data = await getJson(`${GEOCODING_URL}?${params}`);
     const city = data.results?.[0];
     if (!city) return null;
@@ -52,13 +52,16 @@ export const openMeteo = {
     const params = new URLSearchParams({
       latitude: String(latitude),
       longitude: String(longitude),
-      current: 'temperature_2m,apparent_temperature,weather_code',
+      current: 'temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m',
       timezone: 'auto',
     });
     const { current } = await getJson(`${FORECAST_URL}?${params}`);
     return {
+      time: current.time.replace('T', ' '),
       temperature: current.temperature_2m,
       feelsLike: current.apparent_temperature,
+      humidity: current.relative_humidity_2m,
+      windSpeed: current.wind_speed_10m,
       condition: CONDITIONS[current.weather_code] ?? 'unknown',
     };
   },

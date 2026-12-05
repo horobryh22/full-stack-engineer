@@ -1,39 +1,36 @@
 import { frankfurter } from '../adapters/frankfurter.js';
 import { telegram } from '../adapters/telegram.js';
 
-const TARGET = 'USD';
+const HINT = 'Формат: /convert <сумма> <из валюты> <в валюту>\nНапример: /convert 100 USD EUR';
 
-const round2 = (value) => Math.round(value * 100) / 100;
+const format = (value, digits = 4) => value.toLocaleString('en-US', { maximumFractionDigits: digits });
 
 export const currencyUseCase = {
-  async convert({ chatId, amount, currency }) {
+  async convert({ chatId, amount, from, to }) {
     const value = Number(amount.replace(',', '.'));
-    if (!currency || !(value > 0)) {
-      await telegram.sendMessage(chatId, 'Укажи сумму и валюту: /convert 100 EUR');
+    if (!/^\d+(?:[.,]\d+)?$/.test(amount) || !(value > 0) || !/^[a-z]+$/i.test(from) || !/^[a-z]+$/i.test(to)) {
+      await telegram.sendMessage(chatId, `🤔 Не понял запрос.\n${HINT}`);
       return;
     }
 
-    const code = currency.toUpperCase();
-    if (code === TARGET) {
-      await telegram.sendMessage(chatId, `${value} ${TARGET} = ${value} ${TARGET}`);
-      return;
-    }
+    const base = from.toUpperCase();
+    const quote = to.toUpperCase();
 
     try {
-      const result = await frankfurter.getRate(code, TARGET);
-      if (!result) {
-        await telegram.sendMessage(chatId, `Не знаю валюту «${currency}»`);
+      const result = await frankfurter.getRate(base, quote);
+      if (result.unknownCurrency) {
+        await telegram.sendMessage(chatId, `❌ Не знаю такую валюту (${result.unknownCurrency}).\n${HINT}`);
         return;
       }
 
-      const date = result.date.split('-').reverse().join('.');
       await telegram.sendMessage(
         chatId,
-        `${value} ${code} = ${round2(value * result.rate)} ${TARGET} (курс ЕЦБ на ${date})`,
+        `💱 ${format(value)} ${base} = ${format(value * result.rate)} ${quote}\n` +
+          `Курс на ${result.date}: 1 ${base} = ${format(result.rate, 8)} ${quote}`,
       );
     } catch (error) {
       console.error(error);
-      await telegram.sendMessage(chatId, 'Не удалось получить курс, попробуй позже');
+      await telegram.sendMessage(chatId, '⚠️ Сервис курсов сейчас недоступен, попробуй позже.');
     }
   },
 };

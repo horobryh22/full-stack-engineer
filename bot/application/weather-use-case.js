@@ -32,28 +32,38 @@ const CONDITION_TEXT = {
   'thunderstorm-heavy-hail': 'гроза с сильным градом',
 };
 
+const HINT = 'Формат: /weather <город>\nНапример: /weather Минск';
+
+const capitalize = (text) => text[0].toUpperCase() + text.slice(1);
+
 export const weatherUseCase = {
   async current({ chatId, city }) {
     if (!city) {
-      await telegram.sendMessage(chatId, 'Укажи город: /weather Минск');
+      await telegram.sendMessage(chatId, `🤔 Не указан город.\n${HINT}`);
       return;
     }
 
     try {
       const place = await openMeteo.findCity(city);
       if (!place) {
-        await telegram.sendMessage(chatId, `Не нашёл город «${city}»`);
+        await telegram.sendMessage(chatId, `❌ Не нашёл город «${city}».\n${HINT}`);
         return;
       }
 
-      const { temperature, feelsLike, condition } = await openMeteo.getCurrentWeather(place.latitude, place.longitude);
+      const { time, temperature, feelsLike, humidity, windSpeed, condition } = await openMeteo.getCurrentWeather(
+        place.latitude,
+        place.longitude,
+      );
+      const description = capitalize(CONDITION_TEXT[condition] ?? 'без описания');
       await telegram.sendMessage(
         chatId,
-        `Сейчас в городе ${place.name} (${place.country}): ${temperature}°C, ощущается как ${feelsLike}°C, ${CONDITION_TEXT[condition] ?? 'без описания'}`,
+        `🌤 ${place.name}, ${place.country} (${time})\n` +
+          `${description}, ${temperature}°C (ощущается как ${feelsLike}°C)\n` +
+          `Ветер ${windSpeed} км/ч, влажность ${humidity}%`,
       );
     } catch (error) {
       console.error(error);
-      await telegram.sendMessage(chatId, 'Не удалось получить погоду, попробуй позже');
+      await telegram.sendMessage(chatId, '⚠️ Сервис погоды сейчас недоступен, попробуй позже.');
     }
   },
 };

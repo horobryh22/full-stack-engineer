@@ -1,13 +1,15 @@
-const LATEST_URL = 'https://api.frankfurter.dev/v1/latest';
+const RATE_URL = 'https://api.frankfurter.dev/v2/rate';
 
 export const frankfurter = {
   async getRate(from, to) {
-    const params = new URLSearchParams({ base: from, symbols: to });
-    const url = `${LATEST_URL}?${params}`;
+    const url = `${RATE_URL}/${encodeURIComponent(from)}/${encodeURIComponent(to)}`;
     const response = await fetch(url);
-    if (response.status === 404) return null;
+    if (response.status === 422) {
+      const { message } = await response.json();
+      return { unknownCurrency: message.split(': ').pop() };
+    }
     if (!response.ok) throw new Error(`Frankfurter request failed: ${response.status} ${url}`);
-    const data = await response.json();
-    return { rate: data.rates[to], date: data.date };
+    const { rate, date } = await response.json();
+    return { rate, date };
   },
 };

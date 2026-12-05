@@ -12,29 +12,40 @@ const SECRET_HASH = sha256(env.TELEGRAM_WEBHOOK_SECRET);
 
 export const webhook = new Hono();
 
+const COMMAND_PATTERN = /^\/(\w+)(?:@\w+)?(?:\s+(.*))?$/s;
+
+async function route({ chat, from, text = '' }) {
+  const [, name = '', args = ''] = text.trim().match(COMMAND_PATTERN) ?? [];
+  const words = args.split(/\s+/).filter(Boolean);
+  const chatId = chat.id;
+
+  switch (name.toLowerCase()) {
+    case 'start':
+      return commandsUseCase.start({ chatId, firstName: from?.first_name });
+    case 'convert':
+      return currencyUseCase.convert({
+        chatId,
+        amount: words[0] ?? '',
+        from: words[1] ?? '',
+        to: words[2] ?? '',
+      });
+    case 'weather':
+      return weatherUseCase.current({ chatId, city: words.join(' ') });
+    default:
+      return commandsUseCase.unknown({ chatId });
+  }
+}
+
 webhook.post('/telegram', async (c) => {
   const token = c.req.header('X-Telegram-Bot-Api-Secret-Token') ?? '';
   if (!timingSafeEqual(sha256(token), SECRET_HASH)) {
     return c.text('Unauthorized', 401);
   }
 
-  const { message } = await c.req.json();
+  const update = await c.req.json().catch(() => null);
 
-  console.log(JSON.stringify(message, null, 2));
-
-  if (message?.text) {
-    const [, command, args = ''] = message.text.match(/^\/(\w+)(?:@\w+)?\s*(.*)$/s) ?? [];
-
-    if (command === 'start') {
-      commandsUseCase.start({ chatId: message.chat.id, firstName: message.from.first_name });
-    } else if (command === 'weather') {
-      void weatherUseCase.current({ chatId: message.chat.id, city: args.trim() });
-    } else if (command === 'convert') {
-      const [amount = '', currency = ''] = args.trim().split(/\s+/);
-      void currencyUseCase.convert({ chatId: message.chat.id, amount, currency });
-    } else {
-      commandsUseCase.unknown({ chatId: message.chat.id });
-    }
+  if (update?.message?.chat) {
+    route(update.message).catch(console.error);
   }
 
   return c.body(null, 200);
