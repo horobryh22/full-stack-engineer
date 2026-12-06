@@ -13,6 +13,8 @@ Generate C4 level 4 (Code) diagrams in **PlantUML (.puml)** format — one file 
 
 ## Step 1 — Read Existing Diagrams
 
+If the repo has a layout instruction (root `AGENTS.md`), use its paths instead of `docs/architecture/...` below. When level 3 is split by feature (one file per feature, optionally an `overview`; see `in-arch-c4-diagrams`), read all of those files: the components of the container are the union of the feature files, and an overview, if present, may omit secondary components such as presenters.
+
 Read the following files to understand the system architecture:
 - `docs/architecture/<container-slug>/c4-3-component.puml` (required, one per container) — list of all components
 - `docs/architecture/c4-2-container.puml` (optional) — container structure

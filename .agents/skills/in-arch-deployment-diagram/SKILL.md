@@ -60,6 +60,8 @@ Identify:
 
 **Always PlantUML (.puml). Never Mermaid.**
 
+If the repo has a layout instruction (root `AGENTS.md`), it wins over this path (for example `docs/c4/04-deployment.puml`).
+
 Output file: `docs/architecture/c4-deployment.puml` (one per environment; suffix the env when there are several, e.g. `c4-deployment-production.puml`, `c4-deployment-staging.puml`).
 
 ```plantuml

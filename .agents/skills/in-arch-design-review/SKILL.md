@@ -26,6 +26,8 @@ For every existing `.puml` file that will change:
 3. Keep the baseline byte-for-byte unchanged throughout the review. Do not apply renames, new system names, formatting, or feedback to it.
 4. Do not create a baseline for a newly introduced diagram.
 
+When a diagram is split into several files or moved, the baseline is still the old file: keep it as `<old-name>.before.puml` at the old location until approval, and compare it with the new files.
+
 Keep `.before.puml` files temporary and uncommitted by default. Do not use SVG or PNG as the baseline format unless the user explicitly requests it.
 
 Do not delete stale `.before.puml` files blindly: they may belong to another active review. Remove them only after their own review is approved or when the user explicitly asks to discard them.
@@ -49,6 +51,7 @@ Do not leave new PNG or SVG files in the repository by default.
 - Start with `polyline`. Do not keep `ortho` when it puts labels on elements or other labels.
 - Reduce visual noise without losing information: move secondary startup or configuration details into concise component descriptions instead of drawing many long relationships.
 - Check crossings, long arcs, overlapping labels, clipped text, and legend readability after every layout revision.
+- If a diagram is overloaded (about 10+ elements, or two groups of arrows that cannot be laid out without crossing), do not keep adjusting the layout: propose splitting it (for C4 level 3, by feature: one file per feature, an overview only if it stays readable) and agree on the structure with the user before redrawing.
 
 When this skill is active, these image and baseline rules override rendering defaults from diagram-specific skills.
 

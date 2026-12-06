@@ -31,6 +31,8 @@ If no use cases exist, ask the user to:
 1. provide scenarios in plain text, OR
 2. first run `in-arch-use-case-diagrams` to generate them.
 
+If the repo has a layout instruction (root `AGENTS.md`), use its paths instead of `docs/architecture/...` (for example `docs/c4/02-container.puml`, output in `docs/c4/dynamic/`).
+
 Also read `docs/architecture/c4-2-container.puml` to know which containers to draw between. If C2 doesn't exist, run `in-arch-c4-diagrams` first.
 
 ## Step 2 — File Layout

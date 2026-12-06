@@ -48,6 +48,8 @@ docs/architecture/
 └── ...
 ```
 
+**Project layout override:** if the repo has its own layout instruction (a root `AGENTS.md`/`CLAUDE.md` describing `docs/c4/` or similar), it wins over the paths in this skill. Check for it before choosing output paths.
+
 **Container subfolder names:** kebab-case derived from the container name (e.g. `Web Admin` → `web-admin/`, `Bot Logic` → `bot-logic/`). The folder name carries the container identity, so the C3 file inside is just `c4-3-component.puml`.
 
 ---
@@ -228,6 +230,16 @@ If something genuinely deploys independently (e.g. micro-frontend via Module Fed
 - Components are NOT separately deployable
 - Show relationships between components, and to external systems / databases / sibling containers
 
+### Splitting Level 3 by feature
+
+A single C3 file stops being readable at about 10 elements or when two groups of arrows cross. Then split it instead of squeezing the layout:
+
+- one file per feature (module): its entry point, use case, secondary components and only the adapters and external systems it uses.
+- An `overview` file is optional: add it only when the container is small enough that the whole picture stays readable. An overview that is itself overloaded, or goes stale, is worse than none; the container as a whole is already level 2. Components outside the features (config, composition root) go into the feature diagram they take part in.
+- Repeat shared components in every file that needs them with the same alias, name and description; do not `!include` local files (each `.puml` must render on its own).
+- A new feature is a new file (plus a line in the overview, if there is one). Do not redraw the others.
+- Place files in the layout the project uses: `<container-slug>/` folder, or `03-component/` in a project that numbers levels. With several containers: `<container-slug>/` inside it.
+
 ---
 
 ## Deployment view is NOT part of this skill
@@ -311,6 +323,7 @@ Do not generate dynamic / scenario diagrams here. Use the `in-arch-dynamic-diagr
 - If `docs/architecture/` exists, place files there
 - Otherwise, create it
 - Each controlled container gets its own subfolder under `docs/architecture/`
+- A project-specific layout instruction (root `AGENTS.md`) overrides these paths; see the override note in Output Structure
 
 ## Validate Syntax by Rendering
 
@@ -344,6 +357,7 @@ Before finishing, verify:
 - [ ] Level 2 & 3: Every Container and Component has an explicit technology in its `"Tech"` slot
 - [ ] Level 2 & 3: No `"Tech"` slot holds a layer/abstraction word (`business logic`, `application`, `adapters`, `domain`, …)
 - [ ] Level 3: One file per controlled container, in `<container-slug>/c4-3-component.puml`
+- [ ] Level 3: A file with more than ~10 elements or crossing arrow groups is split by feature (one file per feature, overview only if it stays readable); shared components have identical aliases and names in every file
 - [ ] Level 3: Modules used only for genuine feature-area grouping, via `Boundary(..., "Module")`
 - [ ] Level 3: No module is also a top-level container in C2
 - [ ] No managed/external services have component diagrams
