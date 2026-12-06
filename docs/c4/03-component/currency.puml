@@ -1,0 +1,55 @@
+@startuml C4_Component_AssistantBot_Currency
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/v2.14.0/C4_Component.puml
+
+hide stereotype
+skinparam linetype polyline
+skinparam nodesep 120
+skinparam ranksep 100
+
+title Диаграмма компонентов — Assistant Bot: конвертация валют (/convert)
+
+' Фича: /convert <сумма> <из валюты> <в валюту>. Общая картина — overview.puml.
+' Ряды сверху вниз: presentation, application, adapters, внешние системы.
+' Route слева, презентер справа, use case между ними: стрелки use case -> презентер и route -> use case не пересекаются.
+
+System_Ext(telegram_in, "Telegram Bot API", "Доставляет обновления в вебхук")
+
+Container_Boundary(bot, "Assistant Bot — Node.js 22, Hono") {
+    Boundary(presentation_layer, "Presentation — presentation/", "Module") {
+        Component(webhook_route, "Webhook Route", "JavaScript Module", "presentation/webhook.js: проверяет секрет, разбирает Update, по команде /convert вызывает use case")
+        Component(currency_presenter, "Currency Presenter", "JavaScript Module", "presentation/presenters/currency-presenter.js: результат, дата и курс; подсказки при ошибке ввода, неизвестной валюте и ошибке сервиса")
+    }
+
+    Boundary(application_layer, "Application — application/", "Module") {
+        Component(currency_use_case, "Currency Use Case", "JavaScript Module", "application/currency-use-case.js: проверяет ввод, запрашивает курс, считает сумму, отправляет ответ")
+    }
+
+    Boundary(adapters_layer, "Adapters — adapters/", "Module") {
+        Component(telegram_adapter, "Telegram Adapter", "JavaScript Module", "adapters/telegram.js: sendMessage")
+        Component(frankfurter_adapter, "Frankfurter Adapter", "JavaScript Module", "adapters/frankfurter.js: getRate")
+    }
+}
+
+System_Ext(telegram_out, "Telegram Bot API", "Принимает ответы бота")
+System_Ext(frankfurter, "Frankfurter API", "Курсы валют ЕЦБ, без ключа")
+
+Rel_D(telegram_in, webhook_route, "Доставляет Update", "HTTPS POST /webhook/telegram, JSON")
+Rel_D(webhook_route, currency_use_case, "Вызывает convert для /convert", "ESM import")
+Rel_U(currency_use_case, currency_presenter, "Берёт текст ответа", "ESM import")
+Rel_D(currency_use_case, telegram_adapter, "Отправляет ответ через sendMessage", "ESM import")
+Rel_D(currency_use_case, frankfurter_adapter, "Вызывает getRate", "ESM import")
+Rel_D(telegram_adapter, telegram_out, "Вызывает sendMessage", "HTTPS/JSON")
+Rel_D(frankfurter_adapter, frankfurter, "Запрашивает курс между валютами", "HTTPS/JSON: GET /v2/rate/{base}/{quote}")
+
+Lay_R(webhook_route, currency_presenter)
+Lay_R(telegram_adapter, frankfurter_adapter)
+Lay_R(telegram_out, frankfurter)
+
+legend right
+  <color:#000000><b>Легенда</b></color>
+  |<#85BBF0><color:#000000> Компонент (наш код) </color>|
+  |<#999999><color:#FFFFFF> Внешняя система </color>|
+  |<#FFFFFF><color:#444444> - - -  Граница контейнера / модуля </color>|
+  |<#FFFFFF><color:#444444> ───▶  Вызов: от вызывающего к вызываемому </color>|
+endlegend
+@enduml

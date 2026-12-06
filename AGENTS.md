@@ -1,0 +1,34 @@
+# Assistant Bot: repository
+
+Telegram bot. Code is in `bot/` (rules: `bot/AGENTS.md`), documentation and architecture diagrams are in `docs/`. Diagram text is in Russian, like the specs.
+
+## Docs layout
+
+```
+docs/
+├── specs/                  business specifications
+├── use-cases/user/         uc-*.puml, business-level scenarios
+└── c4/
+    ├── 01-context.puml
+    ├── 02-container.puml
+    ├── 03-component/
+    │   ├── weather.puml    one file per feature: route -> use case -> presenter + its adapters
+    │   ├── currency.puml
+    │   └── commands.puml
+    └── 04-deployment.puml
+```
+
+The `in-arch-*` skills describe a generic `docs/architecture/` layout. In this repo the layout above wins: use `docs/c4/` wherever a skill says `docs/architecture/`, `01-context.puml` for `c4-1-context.puml`, and so on. Only levels are numbered; files inside a level folder have plain kebab-case names.
+
+## C4 level 3 rules
+
+- Level 3 is split by feature: one file per application use case module (`<name>-use-case.js`) with the presenter and adapters it uses. There is no overview diagram: it was as overloaded as the single diagram it replaced and went stale first; the container as a whole is level 2. A new feature is a new file; existing feature diagrams are not redrawn.
+- A component diagram with more than about 10 elements, or with two groups of arrows crossing each other, is split by feature instead of squeezing the layout.
+- Shared components (Webhook Route, Telegram Adapter, Composition Root) are repeated in every file that needs them, with the same alias, name and description wording. Local `!include` between diagrams is not used: every `.puml` must render on its own.
+- Use case -> presenter arrows go up (`Rel_U`), because the use case is the caller (see the temporary exception in `bot/AGENTS.md`). Composition Root and Env Config (outside the layers) are drawn once, in the diagram of the feature they take part in (`commands.puml`: startup calls `register`).
+- When the second container appears, level 3 moves to `03-component/<container-slug>/`. Do not create that level earlier.
+
+## Keeping docs in sync
+
+- Changing layers, modules, adapters or presenters in `bot/` means updating the matching feature diagram in the same change.
+- Render every changed `.puml` in Docker (`plantuml/plantuml:1.2024.7`, see `in-arch-c4-diagrams`), look at the PNG, then delete it. Do not commit PNG/SVG or `.before.puml` files.

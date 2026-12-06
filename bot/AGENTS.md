@@ -29,4 +29,5 @@ We follow separation of concerns with Clean Architecture naming, cut down to thr
 - `.env` is loaded by Node itself (`--env-file-if-exists=.env` in npm scripts), not in code, so in production real environment variables are used and win over the file. `.env` is gitignored; `.env.example` is committed.
 - New env var: add it to the schema in `env.js` and to `.env.example` (with a comment). Constants that are not environment-specific (webhook path, API base URL) stay as constants in the module that uses them.
 - New feature: add a use case method to an application module, an adapter method if a new external call is needed, and wire it in presentation. A new external system gets its own file in `adapters/`.
+- Architecture diagrams live in `docs/c4/` (rules: root `AGENTS.md`). A change to layers, modules, adapters or presenters updates the matching diagram in `docs/c4/03-component/`.
 - Keep it minimal: no extra layers (entities, gateways, controllers), no abstractions for one-off code.
