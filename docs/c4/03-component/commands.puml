@@ -15,7 +15,7 @@ title Диаграмма компонентов — Assistant Bot: /start, не�
 System_Ext(telegram_in, "Telegram Bot API", "Доставляет обновления в вебхук")
 
 Container_Boundary(bot, "Assistant Bot — Node.js 22, Hono") {
-    Component(env_config, "Env Config", "JavaScript Module, zod", "env.js: валидирует process.env; index.js — PORT, WEBHOOK_URL, SECRET; webhook.js — SECRET; telegram.js — BOT_TOKEN")
+    Component(env_config, "Env Config", "JavaScript Module, zod", "env.js: валидирует process.env; index.js — PORT, WEBHOOK_URL, SECRET; webhook.js — SECRET; telegram.js — BOT_TOKEN; weather-api.js — WEATHER_API_KEY")
     Component(composition_root, "Composition Root", "JavaScript Module", "index.js: при старте вызывает telegram.setWebhook и commandsUseCase.register")
 
     Boundary(presentation_layer, "Presentation — presentation/", "Module") {

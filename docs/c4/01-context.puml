@@ -13,13 +13,13 @@ Person(user, "Пользователь Telegram", "Запускает бота, 
 System(assistant_bot, "Telegram Assistant Bot", "Приветствует пользователя, конвертирует суммы между валютами, показывает текущую погоду и подсказывает доступные действия")
 
 System_Ext(telegram, "Telegram", "Платформа доставки сообщений между пользователем и ботом")
-System_Ext(open_meteo, "Open-Meteo", "Внешний сервис геокодирования и текущей погоды")
+System_Ext(weather_api, "WeatherAPI.com", "Внешний сервис текущей погоды, доступ по API-ключу")
 System_Ext(frankfurter, "Frankfurter", "Внешний сервис курсов валют")
 
 Rel_D(user, telegram, "Отправляет команды и сообщения боту")
 Rel_R(telegram, assistant_bot, "Доставляет команды и сообщения пользователя")
 Rel_L(assistant_bot, telegram, "Отправляет приветствия, ответы и подсказки пользователю")
-Rel_D(assistant_bot, open_meteo, "Запрашивает текущую погоду в городе")
+Rel_D(assistant_bot, weather_api, "Запрашивает текущую погоду в городе")
 Rel_D(assistant_bot, frankfurter, "Запрашивает курс между двумя валютами")
 
 legend right

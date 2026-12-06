@@ -21,29 +21,29 @@ Container_Boundary(bot, "Assistant Bot — Node.js 22, Hono") {
     }
 
     Boundary(application_layer, "Application — application/", "Module") {
-        Component(weather_use_case, "Weather Use Case", "JavaScript Module", "application/weather-use-case.js: проверяет ввод, ищет город, запрашивает текущую погоду, отправляет ответ")
+        Component(weather_use_case, "Weather Use Case", "JavaScript Module", "application/weather-use-case.js: проверяет ввод, запрашивает текущую погоду по названию города, отправляет ответ")
     }
 
     Boundary(adapters_layer, "Adapters — adapters/", "Module") {
-        Component(open_meteo_adapter, "Open-Meteo Adapter", "JavaScript Module", "adapters/open-meteo.js: findCity, getCurrentWeather")
+        Component(weather_api_adapter, "WeatherAPI Adapter", "JavaScript Module", "adapters/weather-api.js: getCurrentWeather; код погоды -> нейтральное значение; null, если город не найден")
         Component(telegram_adapter, "Telegram Adapter", "JavaScript Module", "adapters/telegram.js: sendMessage")
     }
 }
 
-System_Ext(open_meteo, "Open-Meteo API", "Погода, без ключа")
+System_Ext(weather_api, "WeatherAPI.com", "Погода, по ключу")
 System_Ext(telegram_out, "Telegram Bot API", "Принимает ответы бота")
 
 Rel_D(telegram_in, webhook_route, "Доставляет Update", "HTTPS POST /webhook/telegram, JSON")
 Rel_D(webhook_route, weather_use_case, "Вызывает current для /weather", "ESM import")
 Rel_U(weather_use_case, weather_presenter, "Берёт текст ответа", "ESM import")
-Rel_D(weather_use_case, open_meteo_adapter, "Вызывает findCity и getCurrentWeather", "ESM import")
+Rel_D(weather_use_case, weather_api_adapter, "Вызывает getCurrentWeather", "ESM import")
 Rel_D(weather_use_case, telegram_adapter, "Отправляет ответ через sendMessage", "ESM import")
-Rel_D(open_meteo_adapter, open_meteo, "Запрашивает геокодинг и текущую погоду", "HTTPS/JSON")
+Rel_D(weather_api_adapter, weather_api, "Запрашивает текущую погоду", "HTTPS/JSON: GET /v1/current.json?key&q")
 Rel_D(telegram_adapter, telegram_out, "Вызывает sendMessage", "HTTPS/JSON")
 
 Lay_R(webhook_route, weather_presenter)
-Lay_R(open_meteo_adapter, telegram_adapter)
-Lay_R(open_meteo, telegram_out)
+Lay_R(weather_api_adapter, telegram_adapter)
+Lay_R(weather_api, telegram_out)
 
 legend right
   <color:#000000><b>Легенда</b></color>
