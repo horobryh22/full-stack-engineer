@@ -32,7 +32,7 @@ The `in-arch-*` skills describe a generic `docs/architecture/` layout. In this r
 
 - One Blueprint for the whole repo: `render.yaml` in the repo root, one block per application (`bot/`, later the backend and frontend), each with its own `rootDir`. Commands (`buildCommand`, `startCommand`, `staticPublishPath`) are relative to `rootDir`; with `rootDir` set, Render redeploys the service only when files under it change.
 - Do not create a second Blueprint (for example `bot/render.yaml`) and do not split the repo for deploy: services in different Blueprints cannot reference each other (`fromService`, `fromDatabase`, shared env groups), and managing one resource with several Blueprints is unsupported.
-- Add `buildFilter` only for a service that depends on files outside its `rootDir` (a shared package); filter paths are relative to the repo root.
+- `buildFilter` holds `ignoredPaths` for files that must not trigger a redeploy: `docs/**` and `**/*.md` (the first is already outside `rootDir`, `**/*.md` also covers `bot/AGENTS.md`). Add `paths` only for a service that depends on files outside its `rootDir` (a shared package). Filter paths are relative to the repo root. Changes to `render.yaml` itself are always processed, and manual deploys ignore filters.
 - Service names are unique and stable (`assistant-bot`, `assistant-api`, `assistant-web`). Secrets are `sync: false` and are entered in the dashboard; Render accepts them only when it creates the service.
 - Details of the bot service: `bot/AGENTS.md`.
 
