@@ -1,5 +1,5 @@
-import { openMeteo } from '../adapters/open-meteo.js';
 import { telegram } from '../adapters/telegram.js';
+import { weatherApi } from '../adapters/weather-api.js';
 import { weatherPresenter } from '../presentation/presenters/weather-presenter.js';
 
 export const weatherUseCase = {
@@ -14,14 +14,13 @@ export const weatherUseCase = {
     }
 
     try {
-      const place = await openMeteo.findCity(city);
-      if (!place) {
+      const weather = await weatherApi.getCurrentWeather(city);
+      if (!weather) {
         await telegram.sendMessage(chatId, weatherPresenter.cityNotFound(city));
         return;
       }
 
-      const weather = await openMeteo.getCurrentWeather(place.latitude, place.longitude);
-      await telegram.sendMessage(chatId, weatherPresenter.current({ place, ...weather }));
+      await telegram.sendMessage(chatId, weatherPresenter.current(weather));
     } catch (error) {
       console.error(error);
       await telegram.sendMessage(chatId, weatherPresenter.unavailable());
