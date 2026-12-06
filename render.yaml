@@ -7,9 +7,6 @@ services:
     buildCommand: npm ci
     startCommand: npm start
     autoDeployTrigger: commit
-    buildFilter:
-      paths:
-        - bot/**
     envVars:
       - key: NODE_VERSION
         value: '22'

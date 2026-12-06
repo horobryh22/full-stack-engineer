@@ -28,6 +28,14 @@ The `in-arch-*` skills describe a generic `docs/architecture/` layout. In this r
 - Use case -> presenter arrows go up (`Rel_U`), because the use case is the caller (see the temporary exception in `bot/AGENTS.md`). Composition Root and Env Config (outside the layers) are drawn once, in the diagram of the feature they take part in (`commands.puml`: startup calls `register`).
 - When the second container appears, level 3 moves to `03-component/<container-slug>/`. Do not create that level earlier.
 
+## Deploy (Render)
+
+- One Blueprint for the whole repo: `render.yaml` in the repo root, one block per application (`bot/`, later the backend and frontend), each with its own `rootDir`. Commands (`buildCommand`, `startCommand`, `staticPublishPath`) are relative to `rootDir`; with `rootDir` set, Render redeploys the service only when files under it change.
+- Do not create a second Blueprint (for example `bot/render.yaml`) and do not split the repo for deploy: services in different Blueprints cannot reference each other (`fromService`, `fromDatabase`, shared env groups), and managing one resource with several Blueprints is unsupported.
+- Add `buildFilter` only for a service that depends on files outside its `rootDir` (a shared package); filter paths are relative to the repo root.
+- Service names are unique and stable (`assistant-bot`, `assistant-api`, `assistant-web`). Secrets are `sync: false` and are entered in the dashboard; Render accepts them only when it creates the service.
+- Details of the bot service: `bot/AGENTS.md`.
+
 ## Keeping docs in sync
 
 - Changing layers, modules, adapters or presenters in `bot/` means updating the matching feature diagram in the same change.
