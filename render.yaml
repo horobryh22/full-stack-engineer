@@ -1,0 +1,23 @@
+services:
+  - type: web
+    runtime: node
+    name: assistant-bot
+    region: frankfurt
+    rootDir: bot
+    buildCommand: npm ci
+    startCommand: npm start
+    autoDeployTrigger: commit
+    buildFilter:
+      paths:
+        - bot/**
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: PORT
+        value: '10000'
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        sync: false
+      - key: WEBHOOK_URL
+        sync: false
