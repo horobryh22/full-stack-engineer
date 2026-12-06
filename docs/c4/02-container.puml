@@ -17,7 +17,7 @@ System_Ext(weather_api, "WeatherAPI.com", "Погодный сервис с API-
 System_Ext(frankfurter, "Frankfurter API", "Бесплатные курсы валют ЕЦБ без ключа")
 
 System_Boundary(assistant_bot_system, "Telegram Assistant Bot") {
-    Container(bot, "Assistant Bot", "Node.js 22, Hono, @hono/node-server", "HTTP-сервер вебхука: принимает обновления от Telegram, проверяет секрет; /start — приветствие с примерами /convert и /weather; /convert <сумма> <из валюты> <в валюту> — результат, дата и курс; /weather <город> — текущая погода; непонятный ввод — подсказка с /convert и /weather")
+    Container(bot, "Assistant Bot", "Node.js 22, Hono, @hono/node-server", "HTTP-сервер вебхука: принимает обновления от Telegram, проверяет секрет; /start — приветствие с примерами /convert и /weather; /convert <сумма> <из валюты> <в валюту> — результат, дата и курс; /weather <город> — текущая погода; непонятный ввод — подсказка с /convert и /weather. Production — Render, разработка — локально через туннель Cloudflare (см. 04-deployment)")
 }
 
 Rel_D(user, telegram_api, "Отправляет сообщение боту", "Telegram-клиент, MTProto")

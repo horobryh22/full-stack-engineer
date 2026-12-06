@@ -15,7 +15,9 @@ docs/
     │   ├── weather.puml    one file per feature: route -> use case -> presenter + its adapters
     │   ├── currency.puml
     │   └── commands.puml
-    └── 04-deployment.puml
+    └── 04-deployment/
+        ├── local.puml      development machine + Cloudflare tunnel
+        └── production.puml Render
 ```
 
 The `in-arch-*` skills describe a generic `docs/architecture/` layout. In this repo the layout above wins: use `docs/c4/` wherever a skill says `docs/architecture/`, `01-context.puml` for `c4-1-context.puml`, and so on. Only levels are numbered; files inside a level folder have plain kebab-case names.
@@ -27,6 +29,12 @@ The `in-arch-*` skills describe a generic `docs/architecture/` layout. In this r
 - Shared components (Webhook Route, Telegram Adapter, Composition Root) are repeated in every file that needs them, with the same alias, name and description wording. Local `!include` between diagrams is not used: every `.puml` must render on its own.
 - Use case -> presenter arrows go up (`Rel_U`), because the use case is the caller (see the temporary exception in `bot/AGENTS.md`). Composition Root and Env Config (outside the layers) are drawn once, in the diagram of the feature they take part in (`commands.puml`: startup calls `register`).
 - When the second container appears, level 3 moves to `03-component/<container-slug>/`. Do not create that level earlier.
+
+## Deployment view rules
+
+- Deployment is a supplementary view, not a level: one file per environment in `docs/c4/04-deployment/` (`local.puml`, `production.puml`; later `staging.puml`). Do not put several environments on one diagram.
+- Levels 1-2 stay environment-neutral: hosting appears there only as one phrase in the system/container description with a pointer to `04-deployment`. Nodes, regions, ports and URLs belong to the deployment files.
+- Render, ports, regions and env var sources in `production.puml` must match `render.yaml`; a change to `render.yaml` (new service, region, port) updates `production.puml` in the same change. CI/CD and the git repository are not drawn.
 
 ## Deploy (Render)
 

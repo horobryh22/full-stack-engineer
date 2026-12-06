@@ -1,4 +1,4 @@
-@startuml C4_Deployment_Local
+@startuml C4_Deployment_Production
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/v2.14.0/C4_Deployment.puml
 
 hide stereotype
@@ -6,29 +6,26 @@ skinparam linetype polyline
 skinparam nodesep 120
 skinparam ranksep 110
 
-title Диаграмма развёртывания — Telegram Assistant Bot (локальное окружение)
+title Диаграмма развёртывания — Telegram Assistant Bot (production, Render)
 
 Person(user, "Пользователь Telegram", "Пишет боту текстовые сообщения и команды /start, /weather, /convert")
 
 System_Ext(telegram_api, "Telegram Bot API", "Платформа Telegram, api.telegram.org")
 
-System_Ext(weather_api, "WeatherAPI.com", "api.weatherapi.com; ключ WEATHER_API_KEY из .env")
+System_Ext(weather_api, "WeatherAPI.com", "api.weatherapi.com; ключ WEATHER_API_KEY из настроек сервиса Render")
 
 System_Ext(frankfurter, "Frankfurter API", "api.frankfurter.dev; без ключа")
 
-Deployment_Node(cf_edge, "Cloudflare Edge", "Cloudflare Quick Tunnel, публичный HTTPS-адрес *.trycloudflare.com = WEBHOOK_URL")
-
-Deployment_Node(dev_machine, "Машина разработчика", "macOS") {
-    Deployment_Node(cloudflared, "cloudflared", "Cloudflare Tunnel client, npm run tunnel")
-    Deployment_Node(node_runtime, "Node.js process", "Node.js 22, npm start / npm run dev, переменные из .env") {
-        Container(bot, "Assistant Bot", "Node.js 22, Hono, @hono/node-server", "HTTP-сервер вебхука на localhost:PORT (по умолчанию 3000)")
+Deployment_Node(render, "Render", "Облачная платформа (PaaS), регион Frankfurt; публичный HTTPS-адрес сервиса = WEBHOOK_URL, TLS терминирует платформа") {
+    Deployment_Node(web_service, "Web Service assistant-bot", "Render Web Service, runtime node, rootDir bot, 1 экземпляр") {
+        Deployment_Node(node_runtime, "Node.js process", "Node.js 22, npm start, переменные из настроек сервиса Render") {
+            Container(bot, "Assistant Bot", "Node.js 22, Hono, @hono/node-server", "HTTP-сервер вебхука на PORT 10000")
+        }
     }
 }
 
 Rel_D(user, telegram_api, "Отправляет сообщение боту", "Telegram-клиент, MTProto")
-Rel_R(telegram_api, cf_edge, "Доставляет обновление", "HTTPS POST WEBHOOK_URL/webhook/telegram")
-Rel_D(cf_edge, cloudflared, "Передаёт запрос в туннель", "QUIC, соединение открыто cloudflared")
-Rel_R(cloudflared, bot, "Проксирует запрос", "HTTP localhost:3000")
+Rel_R(telegram_api, bot, "Доставляет обновление", "HTTPS POST WEBHOOK_URL/webhook/telegram")
 Rel_L(bot, telegram_api, "setWebhook и setMyCommands при старте, sendMessage для ответа", "HTTPS/JSON")
 Rel_D(bot, weather_api, "Запрашивает текущую погоду по /weather", "HTTPS/JSON: GET /v1/current.json")
 Rel_D(bot, frankfurter, "Запрашивает курс между двумя валютами по /convert", "HTTPS/JSON: GET /v2/rate/{base}/{quote}")
@@ -38,7 +35,7 @@ legend right
   |<#08427B><color:#FFFFFF> Пользователь </color>|
   |<#438DD5><color:#FFFFFF> Контейнер (наш) </color>|
   |<#999999><color:#FFFFFF> Внешняя система </color>|
-  |<#FFFFFF><color:#444444> ▭  Узел инфраструктуры (машина, процесс, сервис) </color>|
+  |<#FFFFFF><color:#444444> ▭  Узел инфраструктуры (платформа, сервис, процесс) </color>|
   |<#FFFFFF><color:#444444> ───▶  Запрос: от инициатора к получателю </color>|
 endlegend
 
