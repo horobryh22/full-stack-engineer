@@ -38,8 +38,12 @@ const HINT = 'Формат: /weather <город>\nНапример: /weather М
 const capitalize = (text) => text[0].toUpperCase() + text.slice(1);
 
 export const weatherUseCase = {
+  isValid({ city }) {
+    return Boolean(city);
+  },
+
   async current({ chatId, city }) {
-    if (!city) {
+    if (!weatherUseCase.isValid({ city })) {
       await telegram.sendMessage(chatId, `🤔 Не указан город.\n${HINT}`);
       return;
     }

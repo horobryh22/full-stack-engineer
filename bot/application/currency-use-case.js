@@ -6,13 +6,22 @@ const HINT = 'Формат: /convert <сумма> <из валюты> <в вал
 const format = (value, digits = 4) => value.toLocaleString('en-US', { maximumFractionDigits: digits });
 
 export const currencyUseCase = {
+  isValid({ amount, from, to }) {
+    return (
+      /^\d+(?:[.,]\d+)?$/.test(amount) &&
+      Number(amount.replace(',', '.')) > 0 &&
+      /^[a-z]+$/i.test(from) &&
+      /^[a-z]+$/i.test(to)
+    );
+  },
+
   async convert({ chatId, amount, from, to }) {
-    const value = Number(amount.replace(',', '.'));
-    if (!/^\d+(?:[.,]\d+)?$/.test(amount) || !(value > 0) || !/^[a-z]+$/i.test(from) || !/^[a-z]+$/i.test(to)) {
+    if (!currencyUseCase.isValid({ amount, from, to })) {
       await telegram.sendMessage(chatId, `🤔 Не понял запрос.\n${HINT}`);
       return;
     }
 
+    const value = Number(amount.replace(',', '.'));
     const base = from.toUpperCase();
     const quote = to.toUpperCase();
 
