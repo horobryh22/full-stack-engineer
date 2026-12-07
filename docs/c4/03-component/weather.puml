@@ -8,7 +8,7 @@ skinparam ranksep 100
 
 title Диаграмма компонентов — Assistant Bot: погода (/weather)
 
-' Фича: /weather <город>. Общая картина — overview.puml.
+' Фича: /weather <город>. Общая картина — 02-container.puml.
 ' Ряды сверху вниз: presentation, application, adapters, внешние системы.
 ' Route слева, презентер справа, use case между ними: стрелки use case -> презентер и route -> use case не пересекаются.
 

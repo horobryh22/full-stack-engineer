@@ -1,0 +1,55 @@
+@startuml C4_Component_AssistantBot_Dog
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/v2.14.0/C4_Component.puml
+
+hide stereotype
+skinparam linetype polyline
+skinparam nodesep 120
+skinparam ranksep 100
+
+title Диаграмма компонентов — Assistant Bot: фото собаки (/dog)
+
+' Фича: /dog. Общая картина — 02-container.puml.
+' Ряды сверху вниз: presentation, application, adapters, внешние системы.
+' Route слева, презентер справа, use case между ними: стрелки use case -> презентер и route -> use case не пересекаются.
+
+System_Ext(telegram_in, "Telegram Bot API", "Доставляет обновления в вебхук")
+
+Container_Boundary(bot, "Assistant Bot — Node.js 22, Hono") {
+    Boundary(presentation_layer, "Presentation — presentation/", "Module") {
+        Component(webhook_route, "Webhook Route", "JavaScript Module", "presentation/webhook.js: проверяет секрет, разбирает Update, по команде /dog вызывает use case")
+        Component(dog_presenter, "Dog Presenter", "JavaScript Module", "presentation/presenters/dog-presenter.js: тексты ошибок — сервис фото недоступен, не получилось отправить фото")
+    }
+
+    Boundary(application_layer, "Application — application/", "Module") {
+        Component(dog_use_case, "Dog Use Case", "JavaScript Module", "application/dog-use-case.js: запрашивает случайное фото, отправляет его в чат картинкой без подписи; при ошибке отправляет текст")
+    }
+
+    Boundary(adapters_layer, "Adapters — adapters/", "Module") {
+        Component(dog_api_adapter, "Dog CEO Adapter", "JavaScript Module", "adapters/dog-api.js: getRandomImage; адрес картинки из ответа сервиса")
+        Component(telegram_adapter, "Telegram Adapter", "JavaScript Module", "adapters/telegram.js: sendMessage, sendPhoto")
+    }
+}
+
+System_Ext(dog_api, "Dog CEO API", "Фото собак, без ключа")
+System_Ext(telegram_out, "Telegram Bot API", "Принимает ответы бота")
+
+Rel_D(telegram_in, webhook_route, "Доставляет Update", "HTTPS POST /webhook/telegram, JSON")
+Rel_D(webhook_route, dog_use_case, "Вызывает random для /dog", "ESM import")
+Rel_U(dog_use_case, dog_presenter, "Берёт текст ошибки", "ESM import")
+Rel_D(dog_use_case, dog_api_adapter, "Вызывает getRandomImage", "ESM import")
+Rel_D(dog_use_case, telegram_adapter, "Отправляет фото через sendPhoto, ошибку через sendMessage", "ESM import")
+Rel_D(dog_api_adapter, dog_api, "Запрашивает случайное фото", "HTTPS/JSON: GET /breeds/image/random")
+Rel_D(telegram_adapter, telegram_out, "Вызывает sendPhoto и sendMessage", "HTTPS/JSON")
+
+Lay_R(webhook_route, dog_presenter)
+Lay_R(dog_api_adapter, telegram_adapter)
+Lay_R(dog_api, telegram_out)
+
+legend right
+  <color:#000000><b>Легенда</b></color>
+  |<#85BBF0><color:#000000> Компонент (наш код) </color>|
+  |<#999999><color:#FFFFFF> Внешняя система </color>|
+  |<#FFFFFF><color:#444444> - - -  Граница контейнера / модуля </color>|
+  |<#FFFFFF><color:#444444> ───▶  Вызов: от вызывающего к вызываемому </color>|
+endlegend
+@enduml

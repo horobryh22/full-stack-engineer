@@ -1,0 +1,25 @@
+@startuml UC_RandomDog
+title Сценарий — Случайное фото собаки
+
+actor "Пользователь" as user
+participant "Бот" as system
+
+== Запрос фото ==
+user -> system : Отправляет /dog
+activate system
+
+alt Фото получено
+  system --> user : Фото случайной собаки (картинка в чате, без подписи)
+else Сервис фото недоступен
+  system --> user : "⚠️ Сервис с фото собак сейчас недоступен, попробуй позже."
+else Не получилось отправить фото
+  system --> user : "⚠️ Не получилось отправить фото, попробуй ещё раз."
+end
+
+deactivate system
+
+note right of system
+  Каждый запрос — новое случайное фото.
+  Слова после команды (/dog пожалуйста) игнорируются.
+end note
+@enduml
