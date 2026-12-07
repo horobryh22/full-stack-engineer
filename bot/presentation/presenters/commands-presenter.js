@@ -14,14 +14,26 @@ const COMMANDS = [
     usage: '/weather <город> — погода сейчас, например /weather Минск',
   },
 
+  {
+    name: 'joke',
+    description: 'Случайная шутка: /joke programming',
+    usage: '/joke [категория] — шутка, например /joke programming',
+  },
+
+  {
+    name: 'dog',
+    description: 'Случайное фото собаки',
+    usage: '/dog — случайное фото собаки',
+  },
+
 ];
 
 export const commandsPresenter = {
   catalogue: COMMANDS,
 
   start: ({ firstName }) =>
-    `👋 Привет${firstName ? `, ${firstName}` : ''}! Я умею конвертировать валюты и показывать погоду.\n` +
-    'Попробуй, например:\n/convert 100 USD EUR\n/weather Минск',
+    `👋 Привет${firstName ? `, ${firstName}` : ''}! Я умею конвертировать валюты, показывать погоду, шутить и присылать фото собак.\n` +
+    'Попробуй, например:\n/convert 100 USD EUR\n/weather Минск\n/joke programming\n/dog',
 
   unknown: () => {
     const usages = COMMANDS.filter(({ usage }) => usage).map(({ usage }) => usage);

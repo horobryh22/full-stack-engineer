@@ -8,7 +8,7 @@ skinparam ranksep 100
 
 title Диаграмма компонентов — Assistant Bot: /start, непонятный ввод и меню команд
 
-' Фича: /start, подсказка при непонятном вводе и публикация меню команд при старте. Общая картина — overview.puml.
+' Фича: /start, подсказка при непонятном вводе и публикация меню команд при старте. Общая картина — 02-container.puml.
 ' Ряды сверху вниз: presentation, application, adapters, внешние системы.
 ' Composition Root и Env Config стоят вне слоёв: Composition Root вызывает register при старте, поэтому они показаны здесь.
 
@@ -20,7 +20,7 @@ Container_Boundary(bot, "Assistant Bot — Node.js 22, Hono") {
 
     Boundary(presentation_layer, "Presentation — presentation/", "Module") {
         Component(webhook_route, "Webhook Route", "JavaScript Module", "presentation/webhook.js: проверяет секрет, разбирает Update, по /start и непонятному вводу вызывает use case")
-        Component(commands_presenter, "Commands Presenter", "JavaScript Module", "presentation/presenters/commands-presenter.js: приветствие /start с примерами /convert и /weather; подсказка при непонятном вводе только с /convert и /weather; каталог команд")
+        Component(commands_presenter, "Commands Presenter", "JavaScript Module", "presentation/presenters/commands-presenter.js: приветствие /start с примерами /convert, /weather, /joke и /dog; подсказка при непонятном вводе с /convert, /weather, /joke и /dog; каталог команд")
     }
 
     Boundary(application_layer, "Application — application/", "Module") {

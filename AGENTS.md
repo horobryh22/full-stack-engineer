@@ -14,6 +14,8 @@ docs/
     ├── 03-component/
     │   ├── weather.puml    one file per feature: route -> use case -> presenter + its adapters
     │   ├── currency.puml
+    │   ├── joke.puml
+    │   ├── dog.puml
     │   └── commands.puml
     └── 04-deployment/
         ├── local.puml      development machine + Cloudflare tunnel

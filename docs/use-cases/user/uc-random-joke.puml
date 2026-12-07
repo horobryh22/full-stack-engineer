@@ -1,0 +1,30 @@
+@startuml UC_RandomJoke
+title Сценарий — Случайная шутка
+
+actor "Пользователь" as user
+participant "Бот" as system
+
+== Запрос шутки ==
+user -> system : Отправляет /joke или /joke programming
+activate system
+
+alt Шутка из одной части
+  system --> user : "😄 Why do programmers prefer dark mode? Because light attracts bugs."
+else Шутка из двух частей
+  system --> user : "😄 What do you call a pile of kittens?\n\nA meowntain."
+else Лишние слова после категории
+  system --> user : "🤔 Не понял запрос.\nФормат: /joke или /joke <категория>\nНапример: /joke programming"
+else Для категории нет шуток
+  system --> user : "❌ Не нашёл шуток в категории «foo».\nФормат: /joke или /joke <категория>\nНапример: /joke programming"
+else Сервис шуток недоступен
+  system --> user : "⚠️ Сервис шуток сейчас недоступен, попробуй позже."
+end
+
+deactivate system
+
+note right of system
+  Без категории шутка выбирается из любой категории.
+  Категория — одно слово, регистр не важен.
+  Шутки только безопасные, на английском, без перевода.
+end note
+@enduml

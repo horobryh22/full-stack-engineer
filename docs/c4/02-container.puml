@@ -8,7 +8,7 @@ skinparam ranksep 110
 
 title Диаграмма контейнеров — Telegram Assistant Bot
 
-Person(user, "Пользователь Telegram", "Запускает бота через /start, конвертирует суммы между валютами через /convert, запрашивает текущую погоду через /weather и получает подсказку при непонятном вводе")
+Person(user, "Пользователь Telegram", "Запускает бота через /start, конвертирует суммы между валютами через /convert, запрашивает текущую погоду через /weather, читает шутки через /joke, получает фото собак через /dog и получает подсказку при непонятном вводе")
 
 System_Ext(telegram_api, "Telegram Bot API", "Платформа Telegram: доставляет обновления боту и отправляет его ответы пользователям")
 
@@ -16,15 +16,21 @@ System_Ext(weather_api, "WeatherAPI.com", "Погодный сервис с API-
 
 System_Ext(frankfurter, "Frankfurter API", "Бесплатные курсы валют ЕЦБ без ключа")
 
+System_Ext(joke_api, "JokeAPI", "Бесплатный сервис шуток без ключа, безопасный режим safe-mode")
+
+System_Ext(dog_api, "Dog CEO API", "Бесплатный сервис случайных фото собак без ключа")
+
 System_Boundary(assistant_bot_system, "Telegram Assistant Bot") {
-    Container(bot, "Assistant Bot", "Node.js 22, Hono, @hono/node-server", "HTTP-сервер вебхука: принимает обновления от Telegram, проверяет секрет; /start — приветствие с примерами /convert и /weather; /convert <сумма> <из валюты> <в валюту> — результат, дата и курс; /weather <город> — текущая погода; непонятный ввод — подсказка с /convert и /weather. Production — Render, разработка — локально через туннель Cloudflare (см. 04-deployment)")
+    Container(bot, "Assistant Bot", "Node.js 22, Hono, @hono/node-server", "HTTP-сервер вебхука: принимает обновления от Telegram, проверяет секрет; /start — приветствие с примерами /convert, /weather, /joke и /dog; /convert <сумма> <из валюты> <в валюту> — результат, дата и курс; /weather <город> — текущая погода; /joke [категория] — случайная шутка; /dog — случайное фото собаки; непонятный ввод — подсказка с /convert, /weather, /joke и /dog. Production — Render, разработка — локально через туннель Cloudflare (см. 04-deployment)")
 }
 
 Rel_D(user, telegram_api, "Отправляет сообщение боту", "Telegram-клиент, MTProto")
 Rel_R(telegram_api, bot, "Доставляет обновление (Update)", "HTTPS POST /webhook/telegram, JSON, секрет в заголовке")
-Rel_L(bot, telegram_api, "Регистрирует вебхук и меню команд, отправляет ответы", "HTTPS/JSON: setWebhook, setMyCommands, sendMessage")
+Rel_L(bot, telegram_api, "Регистрирует вебхук и меню команд, отправляет ответы", "HTTPS/JSON: setWebhook, setMyCommands, sendMessage, sendPhoto")
 Rel_D(bot, weather_api, "Запрашивает текущую погоду в городе", "HTTPS/JSON: GET /v1/current.json?key&q")
 Rel_D(bot, frankfurter, "Запрашивает курс между двумя валютами", "HTTPS/JSON: GET /v2/rate/{base}/{quote}")
+Rel_D(bot, joke_api, "Запрашивает случайную шутку, при желании из категории", "HTTPS/JSON: GET /joke/{категория}?safe-mode")
+Rel_D(bot, dog_api, "Запрашивает случайное фото собаки", "HTTPS/JSON: GET /breeds/image/random")
 
 legend right
   <color:#000000><b>Легенда</b></color>
