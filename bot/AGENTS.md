@@ -32,3 +32,11 @@ We follow separation of concerns with Clean Architecture naming, cut down to thr
 - Deploy to Render is described by the Blueprint `render.yaml` in the repo root (service from `rootDir: bot`, `healthCheckPath: /health`). Env vars with `sync: false` are entered in the Render dashboard; keep the variable list there in sync with `env.js` and `.env.example`. `TELEGRAM_WEBHOOK_SECRET` must be hex or similar (`openssl rand -hex 32`), not Render's `generateValue` (base64).
 - Architecture diagrams live in `docs/c4/` (rules: root `AGENTS.md`). A change to layers, modules, adapters or presenters updates the matching diagram in `docs/c4/03-component/`.
 - Keep it minimal: no extra layers (entities, gateways, controllers), no abstractions for one-off code.
+
+## Planned evolution
+
+Not done yet; do not build ahead of it, and do not add new exceptions to the current rules in the meantime.
+
+1. Dependency inversion: use cases receive their dependencies (adapters, presenter) as arguments instead of importing them; `index.js` (composition root) wires them. The `application -> presentation` import and its temporary exception disappear.
+2. The presenter becomes a port injected into the use case, and sending the reply (`telegram.sendMessage`) moves out of use cases, so a use case only returns the outcome and plain data.
+3. Layer rules then become: presentation -> application; application -> ports (defined in application); adapters implement the ports. Update the layer table, the rules above and `docs/c4/03-component/` in the same change.
