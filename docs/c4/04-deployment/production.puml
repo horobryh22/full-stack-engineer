@@ -26,6 +26,7 @@ Deployment_Node(render, "Render", "Облачная платформа (PaaS), �
 
 Rel_D(user, telegram_api, "Отправляет сообщение боту", "Telegram-клиент, MTProto")
 Rel_R(telegram_api, bot, "Доставляет обновление", "HTTPS POST WEBHOOK_URL/webhook/telegram")
+Rel_U(render, bot, "Периодически проверяет, что сервис запущен (healthCheckPath)", "HTTP GET /health, ответ 200 JSON status ok")
 Rel_L(bot, telegram_api, "setWebhook и setMyCommands при старте, sendMessage для ответа", "HTTPS/JSON")
 Rel_D(bot, weather_api, "Запрашивает текущую погоду по /weather", "HTTPS/JSON: GET /v1/current.json")
 Rel_D(bot, frankfurter, "Запрашивает курс между двумя валютами по /convert", "HTTPS/JSON: GET /v2/rate/{base}/{quote}")

@@ -6,6 +6,7 @@ services:
     rootDir: bot
     buildCommand: npm ci
     startCommand: npm start
+    healthCheckPath: /health
     autoDeployTrigger: commit
     buildFilter:
       ignoredPaths:
