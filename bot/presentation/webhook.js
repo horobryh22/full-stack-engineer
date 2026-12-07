@@ -2,6 +2,8 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { Hono } from 'hono';
 import { commandsUseCase } from '../application/commands-use-case.js';
 import { currencyUseCase } from '../application/currency-use-case.js';
+import { dogUseCase } from '../application/dog-use-case.js';
+import { jokeUseCase } from '../application/joke-use-case.js';
 import { weatherUseCase } from '../application/weather-use-case.js';
 import { env } from '../env.js';
 
@@ -31,6 +33,10 @@ async function route({ chat, from, text = '' }) {
       });
     case 'weather':
       return weatherUseCase.current({ chatId, city: words.join(' ') });
+    case 'joke':
+      return jokeUseCase.random({ chatId, words });
+    case 'dog':
+      return dogUseCase.random({ chatId });
     default:
       return commandsUseCase.unknown({ chatId });
   }
