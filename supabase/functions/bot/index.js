@@ -1,9 +1,15 @@
-import { Hono } from 'hono';
-import { webhook } from './presentation/webhook.js';
+import { webhook, WEBHOOK_PATH } from './presentation/webhook.js';
 
-export const BASE_PATH = '/bot';
-export const WEBHOOK_PREFIX = '/webhook';
+export default {
+  fetch(req) {
+    const { pathname } = new URL(req.url);
 
-const app = new Hono().basePath(BASE_PATH).route(WEBHOOK_PREFIX, webhook);
-
-export default { fetch: app.fetch };
+    if (pathname !== WEBHOOK_PATH) {
+      return new Response('Not found', { status: 404 });
+    }
+    if (req.method !== 'POST') {
+      return new Response('Method not allowed', { status: 405, headers: { Allow: 'POST' } });
+    }
+    return webhook(req);
+  },
+};

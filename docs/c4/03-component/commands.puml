@@ -16,10 +16,10 @@ Person(developer, "Разработчик", "Запускает deno task regist
 
 System_Ext(telegram_in, "Telegram Bot API", "Доставляет обновления в вебхук")
 
-Container_Boundary(bot, "Assistant Bot — Supabase Edge Function, Deno, Hono") {
+Container_Boundary(bot, "Assistant Bot — Supabase Edge Function, Deno") {
     Component(env_config, "Env Config", "JavaScript Module, zod", "env.js: валидирует Deno.env; webhook.js и register.js — SECRET; telegram.js — BOT_TOKEN; weather-api.js — WEATHER_API_KEY")
-    Component(composition_root, "Composition Root", "JavaScript Module", "index.js: монтирует Webhook Route под /bot/webhook и отдаёт fetch рантайму Supabase; при старте ничего не вызывает")
-    Component(register_script, "Register Script", "JavaScript Module, Deno", "scripts/register.js: разовый запуск, не входит в функцию; проверяет WEBHOOK_URL, вызывает telegram.setWebhook и commandsUseCase.register")
+    Component(composition_root, "Composition Root", "JavaScript Module", "index.js: export default { fetch } без фреймворка; POST на WEBHOOK_PATH (/bot/webhook/telegram) передаёт в Webhook Route, иначе 404 или 405; при старте больше ничего не вызывает")
+    Component(register_script, "Register Script", "JavaScript Module, Deno", "scripts/register.js: разовый запуск, не входит в функцию; проверяет WEBHOOK_URL, берёт WEBHOOK_PATH из webhook.js, вызывает telegram.setWebhook и commandsUseCase.register")
 
     Boundary(presentation_layer, "Presentation — presentation/", "Module") {
         Component(webhook_route, "Webhook Route", "JavaScript Module", "presentation/webhook.js: проверяет секрет, разбирает Update, по /start и непонятному вводу вызывает use case")
@@ -40,7 +40,7 @@ System_Ext(telegram_out, "Telegram Bot API", "Принимает ответы б
 Rel_D(telegram_in, webhook_route, "Доставляет Update", "HTTPS POST /functions/v1/bot/webhook/telegram, JSON")
 Rel_D(webhook_route, commands_use_case, "Вызывает start или unknown", "ESM import")
 Rel_D(developer, register_script, "Запускает с WEBHOOK_URL", "deno task register")
-Rel_D(composition_root, webhook_route, "Монтирует под /bot/webhook", "ESM import")
+Rel_D(composition_root, webhook_route, "Передаёт POST /bot/webhook/telegram", "ESM import")
 Rel_L(register_script, env_config, "Читает TELEGRAM_WEBHOOK_SECRET", "ESM import")
 Rel_D(register_script, commands_use_case, "Вызывает register", "ESM import")
 Rel_D(register_script, telegram_adapter, "Вызывает setWebhook", "ESM import")

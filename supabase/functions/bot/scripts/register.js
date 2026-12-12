@@ -4,7 +4,6 @@ import { z } from 'zod';
 import { telegram } from '../adapters/telegram.js';
 import { commandsUseCase } from '../application/commands-use-case.js';
 import { env } from '../env.js';
-import { BASE_PATH, WEBHOOK_PREFIX } from '../index.js';
 import { WEBHOOK_PATH } from '../presentation/webhook.js';
 
 const result = z
@@ -16,7 +15,7 @@ if (!result.success) {
   throw new Error(`Invalid WEBHOOK_URL:\n${z.prettifyError(result.error)}`);
 }
 
-const url = result.data.replace(/\/$/, '') + BASE_PATH + WEBHOOK_PREFIX + WEBHOOK_PATH;
+const url = result.data.replace(/\/$/, '') + WEBHOOK_PATH;
 
 await telegram.setWebhook(url, env.TELEGRAM_WEBHOOK_SECRET);
 await commandsUseCase.register();
