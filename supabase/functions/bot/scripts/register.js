@@ -1,5 +1,5 @@
 // One-off: points the Telegram webhook at the function and publishes the command menu.
-// Run after deploy or when the URL changes: `deno task register` (dev) or `deno task register:prod`.
+// Run after the first deploy or when the URL, token/secret or command menu changes: `deno task register` (dev) or `deno task register:prod`.
 import { z } from 'zod';
 import { telegram } from '../adapters/telegram.js';
 import { commandsUseCase } from '../application/commands-use-case.js';

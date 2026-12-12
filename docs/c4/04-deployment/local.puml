@@ -26,7 +26,7 @@ Deployment_Node(dev_machine, "Машина разработчика", "macOS") {
     Deployment_Node(cloudflared, "cloudflared", "Cloudflare Tunnel client, cloudflared tunnel --url http://127.0.0.1:54321")
     Deployment_Node(register, "deno task register", "Разовый запуск после старта туннеля: WEBHOOK_URL=<туннель>/functions/v1, секреты из supabase/functions/.env")
     Deployment_Node(docker, "Docker", "Локальный стек Supabase: supabase start") {
-        Deployment_Node(edge_runtime, "Edge Runtime", "supabase functions serve bot за API-шлюзом стека на 127.0.0.1:54321 (/functions/v1 -> функция), Deno 2, перезагрузка при изменении файлов; секреты из supabase/functions/.env") {
+        Deployment_Node(edge_runtime, "Edge Runtime", "supabase functions serve за API-шлюзом стека на 127.0.0.1:54321 (/functions/v1 -> функция), Deno 2, перезагрузка при изменении файлов; секреты из supabase/functions/.env") {
             Container(bot, "Assistant Bot", "Supabase Edge Function, Deno, Hono", "Обработчик вебхука на /functions/v1/bot/webhook/telegram")
         }
     }

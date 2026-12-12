@@ -14,7 +14,7 @@ title Диаграмма компонентов — Assistant Bot: конвер�
 
 System_Ext(telegram_in, "Telegram Bot API", "Доставляет обновления в вебхук")
 
-Container_Boundary(bot, "Assistant Bot — Node.js 22, Hono") {
+Container_Boundary(bot, "Assistant Bot — Supabase Edge Function, Deno, Hono") {
     Boundary(presentation_layer, "Presentation — presentation/", "Module") {
         Component(webhook_route, "Webhook Route", "JavaScript Module", "presentation/webhook.js: проверяет секрет, разбирает Update, по команде /convert вызывает use case")
         Component(currency_presenter, "Currency Presenter", "JavaScript Module", "presentation/presenters/currency-presenter.js: результат, дата и курс; подсказки при ошибке ввода, неизвестной валюте и ошибке сервиса")
@@ -33,7 +33,7 @@ Container_Boundary(bot, "Assistant Bot — Node.js 22, Hono") {
 System_Ext(telegram_out, "Telegram Bot API", "Принимает ответы бота")
 System_Ext(frankfurter, "Frankfurter API", "Курсы валют ЕЦБ, без ключа")
 
-Rel_D(telegram_in, webhook_route, "Доставляет Update", "HTTPS POST /webhook/telegram, JSON")
+Rel_D(telegram_in, webhook_route, "Доставляет Update", "HTTPS POST /functions/v1/bot/webhook/telegram, JSON")
 Rel_D(webhook_route, currency_use_case, "Вызывает convert для /convert", "ESM import")
 Rel_U(currency_use_case, currency_presenter, "Берёт текст ответа", "ESM import")
 Rel_D(currency_use_case, telegram_adapter, "Отправляет ответ через sendMessage", "ESM import")

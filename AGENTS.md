@@ -1,6 +1,6 @@
 # Assistant Bot: repository
 
-Telegram bot. Code is in `bot/` (rules: `bot/AGENTS.md`), documentation and architecture diagrams are in `docs/`. Diagram text is in Russian, like the specs.
+Telegram bot. Code is the Supabase Edge Function in `supabase/functions/bot/` (rules: `supabase/functions/bot/AGENTS.md`), documentation and architecture diagrams are in `docs/`. Diagram text is in Russian, like the specs.
 
 ## Docs layout
 
@@ -18,8 +18,8 @@ docs/
     │   ├── dog.puml
     │   └── commands.puml
     └── 04-deployment/
-        ├── local.puml      development machine + Cloudflare tunnel
-        └── production.puml Render
+        ├── local.puml      development machine: local Supabase stack + Cloudflare tunnel
+        └── production.puml Supabase Edge Functions
 ```
 
 The `in-arch-*` skills describe a generic `docs/architecture/` layout. In this repo the layout above wins: use `docs/c4/` wherever a skill says `docs/architecture/`, `01-context.puml` for `c4-1-context.puml`, and so on. Only levels are numbered; files inside a level folder have plain kebab-case names.
@@ -28,25 +28,25 @@ The `in-arch-*` skills describe a generic `docs/architecture/` layout. In this r
 
 - Level 3 is split by feature: one file per application use case module (`<name>-use-case.js`) with the presenter and adapters it uses. There is no overview diagram: it was as overloaded as the single diagram it replaced and went stale first; the container as a whole is level 2. A new feature is a new file; existing feature diagrams are not redrawn.
 - A component diagram with more than about 10 elements, or with two groups of arrows crossing each other, is split by feature instead of squeezing the layout.
-- Shared components (Webhook Route, Telegram Adapter, Composition Root) are repeated in every file that needs them, with the same alias, name and description wording. Local `!include` between diagrams is not used: every `.puml` must render on its own.
-- Use case -> presenter arrows go up (`Rel_U`), because the use case is the caller (see the temporary exception in `bot/AGENTS.md`). Composition Root and Env Config (outside the layers) are drawn once, in the diagram of the feature they take part in (`commands.puml`: startup calls `register`).
+- Shared components (Webhook Route, Telegram Adapter) are repeated in every file that needs them, with the same alias, name and description wording. Local `!include` between diagrams is not used: every `.puml` must render on its own.
+- Use case -> presenter arrows go up (`Rel_U`), because the use case is the caller (see the temporary exception in `supabase/functions/bot/AGENTS.md`). Composition Root, Register Script and Env Config (outside the layers) are drawn once, in the diagram of the feature they take part in (`commands.puml`: the composition root mounts the webhook route, the register script calls `register`).
 - When the second container appears, level 3 moves to `03-component/<container-slug>/`. Do not create that level earlier.
 
 ## Deployment view rules
 
 - Deployment is a supplementary view, not a level: one file per environment in `docs/c4/04-deployment/` (`local.puml`, `production.puml`; later `staging.puml`). Do not put several environments on one diagram.
 - Levels 1-2 stay environment-neutral: hosting appears there only as one phrase in the system/container description with a pointer to `04-deployment`. Nodes, regions, ports and URLs belong to the deployment files.
-- Render, ports, regions and env var sources in `production.puml` must match `render.yaml`; a change to `render.yaml` (new service, region, port) updates `production.puml` in the same change. CI/CD and the git repository are not drawn.
+- Functions, their settings (`verify_jwt`, entrypoint), ports and secret sources in `production.puml` must match `supabase/config.jsonc`, and the project ref and region must match the linked project (`supabase projects list`; the ref is also in `supabase/.temp/project-ref` after `supabase link`); a change there (new function, new secret, another project) updates `production.puml` in the same change. `local.puml` follows the local stack ports in `supabase/config.jsonc`. CI/CD and the git repository are not drawn.
 
-## Deploy (Render)
+## Deploy (Supabase)
 
-- One Blueprint for the whole repo: `render.yaml` in the repo root, one block per application (`bot/`, later the backend and frontend), each with its own `rootDir`. Commands (`buildCommand`, `startCommand`, `staticPublishPath`) are relative to `rootDir`; with `rootDir` set, Render redeploys the service only when files under it change.
-- Do not create a second Blueprint (for example `bot/render.yaml`) and do not split the repo for deploy: services in different Blueprints cannot reference each other (`fromService`, `fromDatabase`, shared env groups), and managing one resource with several Blueprints is unsupported.
-- `buildFilter` holds `ignoredPaths` for files that must not trigger a redeploy: `docs/**` and `**/*.md` (the first is already outside `rootDir`, `**/*.md` also covers `bot/AGENTS.md`). Add `paths` only for a service that depends on files outside its `rootDir` (a shared package). Filter paths are relative to the repo root. Changes to `render.yaml` itself are always processed, and manual deploys ignore filters.
-- Service names are unique and stable (`assistant-bot`, `assistant-api`, `assistant-web`). Secrets are `sync: false` and are entered in the dashboard; Render accepts them only when it creates the service.
-- Details of the bot service: `bot/AGENTS.md`.
+- One Supabase project for the repo (`supabase/` in the repo root, linked with `supabase link`; settings in `supabase/config.jsonc`). Each backend application is an Edge Function in `supabase/functions/<name>/` with its own `deno.json`; the bot is the function `bot`. Supabase recommends a few larger functions with an internal router (Hono) over one function per route.
+- Function settings live in `config.jsonc` under `functions.<name>`: the bot needs `verify_jwt: false` (Telegram sends no Supabase JWT; the webhook checks its own secret header) and `entrypoint` (the code is JavaScript). A function missing from `config.jsonc` is not deployed by Supabase's GitHub integration.
+- Deploy: `supabase functions deploy <name>`; there is no automatic deploy yet. Secrets: `supabase secrets set --env-file <file>`, applied without a redeploy; Supabase never returns their values, so the gitignored env file is the source of truth. Names starting with `SUPABASE_` are reserved.
+- Webhook and command menu are registered once by a script, not on deploy or function start (details, setup on a new machine and the local run: `supabase/functions/bot/AGENTS.md`).
+- Rollback: check out the previous commit and run `supabase functions deploy bot` again; the webhook URL does not change, so no re-registration is needed.
 
 ## Keeping docs in sync
 
-- Changing layers, modules, adapters or presenters in `bot/` means updating the matching feature diagram in the same change.
+- Changing layers, modules, adapters or presenters in `supabase/functions/bot/` means updating the matching feature diagram in the same change.
 - Render every changed `.puml` in Docker (`plantuml/plantuml:1.2024.7`, see `in-arch-c4-diagrams`), look at the PNG, then delete it. Do not commit PNG/SVG or `.before.puml` files.
