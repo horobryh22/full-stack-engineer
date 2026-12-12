@@ -15,18 +15,18 @@ title Диаграмма компонентов — Assistant Bot: фото со
 System_Ext(telegram_in, "Telegram Bot API", "Доставляет обновления в вебхук")
 
 Container_Boundary(bot, "Assistant Bot — Supabase Edge Function, Deno, TypeScript") {
-    Boundary(presentation_layer, "Presentation — presentation/", "Module") {
-        Component(webhook_route, "Webhook Route", "TypeScript Module", "presentation/webhook.ts: проверяет секрет, разбирает Update, по команде /dog вызывает use case")
-        Component(dog_presenter, "Dog Presenter", "TypeScript Module", "presentation/presenters/dog-presenter.ts: тексты ошибок — сервис фото недоступен, не получилось отправить фото")
+    Boundary(presentation_layer, "Presentation — src/presentation/", "Module") {
+        Component(webhook_route, "Webhook Route", "TypeScript Module", "src/presentation/webhook.ts: проверяет секрет, разбирает Update, по команде /dog вызывает use case")
+        Component(dog_presenter, "Dog Presenter", "TypeScript Module", "src/presentation/presenters/dog-presenter.ts: тексты ошибок — сервис фото недоступен, не получилось отправить фото")
     }
 
-    Boundary(application_layer, "Application — application/", "Module") {
-        Component(dog_use_case, "Dog Use Case", "TypeScript Module", "application/dog-use-case.ts: запрашивает случайное фото, отправляет его в чат картинкой без подписи; при ошибке отправляет текст")
+    Boundary(application_layer, "Application — src/application/", "Module") {
+        Component(dog_use_case, "Dog Use Case", "TypeScript Module", "src/application/dog-use-case.ts: запрашивает случайное фото, отправляет его в чат картинкой без подписи; при ошибке отправляет текст")
     }
 
-    Boundary(adapters_layer, "Adapters — adapters/", "Module") {
-        Component(dog_api_adapter, "Dog CEO Adapter", "TypeScript Module", "adapters/dog-api.ts: getRandomImage; адрес картинки из ответа сервиса")
-        Component(telegram_adapter, "Telegram Adapter", "TypeScript Module", "adapters/telegram.ts: sendMessage, sendPhoto")
+    Boundary(adapters_layer, "Adapters — src/adapters/", "Module") {
+        Component(dog_api_adapter, "Dog CEO Adapter", "TypeScript Module", "src/adapters/dog-api.ts: getRandomImage; адрес картинки из ответа сервиса")
+        Component(telegram_adapter, "Telegram Adapter", "TypeScript Module", "src/adapters/telegram.ts: sendMessage, sendPhoto")
     }
 }
 

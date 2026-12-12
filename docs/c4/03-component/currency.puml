@@ -15,18 +15,18 @@ title Диаграмма компонентов — Assistant Bot: конвер�
 System_Ext(telegram_in, "Telegram Bot API", "Доставляет обновления в вебхук")
 
 Container_Boundary(bot, "Assistant Bot — Supabase Edge Function, Deno, TypeScript") {
-    Boundary(presentation_layer, "Presentation — presentation/", "Module") {
-        Component(webhook_route, "Webhook Route", "TypeScript Module", "presentation/webhook.ts: проверяет секрет, разбирает Update, по команде /convert вызывает use case")
-        Component(currency_presenter, "Currency Presenter", "TypeScript Module", "presentation/presenters/currency-presenter.ts: результат, дата и курс; подсказки при ошибке ввода, неизвестной валюте и ошибке сервиса")
+    Boundary(presentation_layer, "Presentation — src/presentation/", "Module") {
+        Component(webhook_route, "Webhook Route", "TypeScript Module", "src/presentation/webhook.ts: проверяет секрет, разбирает Update, по команде /convert вызывает use case")
+        Component(currency_presenter, "Currency Presenter", "TypeScript Module", "src/presentation/presenters/currency-presenter.ts: результат, дата и курс; подсказки при ошибке ввода, неизвестной валюте и ошибке сервиса")
     }
 
-    Boundary(application_layer, "Application — application/", "Module") {
-        Component(currency_use_case, "Currency Use Case", "TypeScript Module", "application/currency-use-case.ts: проверяет ввод, запрашивает курс, считает сумму, отправляет ответ")
+    Boundary(application_layer, "Application — src/application/", "Module") {
+        Component(currency_use_case, "Currency Use Case", "TypeScript Module", "src/application/currency-use-case.ts: проверяет ввод, запрашивает курс, считает сумму, отправляет ответ")
     }
 
-    Boundary(adapters_layer, "Adapters — adapters/", "Module") {
-        Component(telegram_adapter, "Telegram Adapter", "TypeScript Module", "adapters/telegram.ts: sendMessage")
-        Component(frankfurter_adapter, "Frankfurter Adapter", "TypeScript Module", "adapters/frankfurter.ts: getRate")
+    Boundary(adapters_layer, "Adapters — src/adapters/", "Module") {
+        Component(telegram_adapter, "Telegram Adapter", "TypeScript Module", "src/adapters/telegram.ts: sendMessage")
+        Component(frankfurter_adapter, "Frankfurter Adapter", "TypeScript Module", "src/adapters/frankfurter.ts: getRate")
     }
 }
 

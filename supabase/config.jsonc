@@ -468,7 +468,9 @@
   "functions": {
     "bot": {
       // Telegram calls the webhook without a Supabase JWT; the secret token header is checked in code.
-      "verify_jwt": false
+      "verify_jwt": false,
+      // One import map for the function and the shared code in src/ (deploy looks next to the entrypoint otherwise).
+      "import_map": "./deno.json"
     }
   },
 

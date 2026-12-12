@@ -10,7 +10,7 @@
 
 На любое другое сообщение бот предлагает выбрать команду.
 
-Код бота — Supabase Edge Function в `supabase/functions/bot/`, запуск, деплой и регистрация вебхука описаны в `supabase/functions/bot/AGENTS.md`. C4-диаграммы — в `docs/c4/`.
+Код бота — в `supabase/`: точка входа Supabase Edge Function `supabase/functions/bot/`, код приложения `supabase/src/`, скрипт регистрации вебхука `supabase/scripts/`; запуск, деплой и регистрация описаны в `supabase/AGENTS.md`. C4-диаграммы — в `docs/c4/`.
 
 ## Диалог с ботом
 

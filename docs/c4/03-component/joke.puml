@@ -15,18 +15,18 @@ title Диаграмма компонентов — Assistant Bot: шутки (/
 System_Ext(telegram_in, "Telegram Bot API", "Доставляет обновления в вебхук")
 
 Container_Boundary(bot, "Assistant Bot — Supabase Edge Function, Deno, TypeScript") {
-    Boundary(presentation_layer, "Presentation — presentation/", "Module") {
-        Component(webhook_route, "Webhook Route", "TypeScript Module", "presentation/webhook.ts: проверяет секрет, разбирает Update, по команде /joke вызывает use case")
-        Component(joke_presenter, "Joke Presenter", "TypeScript Module", "presentation/presenters/joke-presenter.ts: текст шутки из одной или двух частей, неверный формат запроса, нет шуток в категории, ошибка сервиса; подсказка формата")
+    Boundary(presentation_layer, "Presentation — src/presentation/", "Module") {
+        Component(webhook_route, "Webhook Route", "TypeScript Module", "src/presentation/webhook.ts: проверяет секрет, разбирает Update, по команде /joke вызывает use case")
+        Component(joke_presenter, "Joke Presenter", "TypeScript Module", "src/presentation/presenters/joke-presenter.ts: текст шутки из одной или двух частей, неверный формат запроса, нет шуток в категории, ошибка сервиса; подсказка формата")
     }
 
-    Boundary(application_layer, "Application — application/", "Module") {
-        Component(joke_use_case, "Joke Use Case", "TypeScript Module", "application/joke-use-case.ts: проверяет ввод (категория — одно слово), запрашивает шутку из любой или указанной категории, отправляет ответ")
+    Boundary(application_layer, "Application — src/application/", "Module") {
+        Component(joke_use_case, "Joke Use Case", "TypeScript Module", "src/application/joke-use-case.ts: проверяет ввод (категория — одно слово), запрашивает шутку из любой или указанной категории, отправляет ответ")
     }
 
-    Boundary(adapters_layer, "Adapters — adapters/", "Module") {
-        Component(joke_api_adapter, "JokeAPI Adapter", "TypeScript Module", "adapters/joke-api.ts: getJoke в безопасном режиме; вид шутки single/twopart -> нейтральное значение; null, если для категории нет шуток")
-        Component(telegram_adapter, "Telegram Adapter", "TypeScript Module", "adapters/telegram.ts: sendMessage")
+    Boundary(adapters_layer, "Adapters — src/adapters/", "Module") {
+        Component(joke_api_adapter, "JokeAPI Adapter", "TypeScript Module", "src/adapters/joke-api.ts: getJoke в безопасном режиме; вид шутки single/twopart -> нейтральное значение; null, если для категории нет шуток")
+        Component(telegram_adapter, "Telegram Adapter", "TypeScript Module", "src/adapters/telegram.ts: sendMessage")
     }
 }
 

@@ -10,7 +10,7 @@ title Диаграмма развёртывания — Telegram Assistant Bot (
 
 Person(user, "Пользователь Telegram", "Пишет боту текстовые сообщения и команды /start, /weather, /convert, /joke, /dog")
 
-Person(developer, "Разработчик", "Один раз после переезда на новый адрес, смены секрета или меню запускает со своей машины WEBHOOK_URL=https://qejucjaskyavxjbxvsfu.supabase.co/functions/v1 deno task register:prod; секреты из supabase/functions/.env.production.local — того же файла, что загружен в supabase secrets")
+Person(developer, "Разработчик", "Один раз после переезда на новый адрес, смены секрета или меню запускает со своей машины WEBHOOK_URL=https://qejucjaskyavxjbxvsfu.supabase.co/functions/v1 deno task register:prod (из supabase/); секреты из supabase/functions/.env.production.local — того же файла, что загружен в supabase secrets")
 
 System_Ext(telegram_api, "Telegram Bot API", "Платформа Telegram, api.telegram.org; хранит адрес вебхука, секрет и меню команд")
 
@@ -23,7 +23,7 @@ System_Ext(joke_api, "JokeAPI", "v2.jokeapi.dev; без ключа")
 System_Ext(dog_api, "Dog CEO API", "dog.ceo/api; без ключа")
 
 Deployment_Node(supabase, "Supabase", "Облачная платформа, проект full-stack-engineer (ref qejucjaskyavxjbxvsfu, регион проекта ap-southeast-2: база и секреты); публичный HTTPS-адрес https://qejucjaskyavxjbxvsfu.supabase.co, TLS терминирует платформа") {
-    Deployment_Node(edge_function, "Edge Function bot", "Supabase Edge Functions, verify_jwt false (config.jsonc), путь /functions/v1/bot; исполняется в ближайшем к вызывающему регионе (по умолчанию)") {
+    Deployment_Node(edge_function, "Edge Function bot", "Supabase Edge Functions, verify_jwt false и import_map supabase/deno.json (config.jsonc), путь /functions/v1/bot; исполняется в ближайшем к вызывающему регионе (по умолчанию)") {
         Deployment_Node(edge_runtime, "Edge Runtime", "Изолят Deno, поднимается на запрос и засыпает в простое; секреты из supabase secrets (загружены из supabase/functions/.env.production.local): TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, WEATHER_API_KEY") {
             Container(bot, "Assistant Bot", "Supabase Edge Function, Deno, TypeScript", "Обработчик вебхука; отвечает 200 сразу, команду доделывает через EdgeRuntime.waitUntil")
         }
