@@ -8,11 +8,11 @@ skinparam ranksep 110
 
 title Диаграмма развёртывания — Telegram Assistant Bot (локальное окружение разработки)
 
-Person(user, "Пользователь Telegram", "Пишет боту текстовые сообщения и команды /start, /weather, /convert, /joke, /dog")
+Person(user, "Пользователь Telegram", "Пишет dev-боту текстовые сообщения и команды /start, /weather, /convert, /joke, /dog")
 
-System_Ext(telegram_api, "Telegram Bot API", "Платформа Telegram, api.telegram.org")
+System_Ext(telegram_api, "Telegram Bot API", "Платформа Telegram, api.telegram.org; dev-бот со своим токеном")
 
-System_Ext(weather_api, "WeatherAPI.com", "api.weatherapi.com; ключ WEATHER_API_KEY из .env")
+System_Ext(weather_api, "WeatherAPI.com", "api.weatherapi.com; ключ WEATHER_API_KEY из supabase/functions/.env")
 
 System_Ext(frankfurter, "Frankfurter API", "api.frankfurter.dev; без ключа")
 
@@ -20,20 +20,24 @@ System_Ext(joke_api, "JokeAPI", "v2.jokeapi.dev; без ключа")
 
 System_Ext(dog_api, "Dog CEO API", "dog.ceo/api; без ключа")
 
-Deployment_Node(cf_edge, "Cloudflare Edge", "Cloudflare Quick Tunnel, публичный HTTPS-адрес *.trycloudflare.com = WEBHOOK_URL")
+Deployment_Node(cf_edge, "Cloudflare Edge", "Cloudflare Quick Tunnel, публичный HTTPS-адрес *.trycloudflare.com, новый при каждом запуске")
 
 Deployment_Node(dev_machine, "Машина разработчика", "macOS") {
-    Deployment_Node(cloudflared, "cloudflared", "Cloudflare Tunnel client, npm run tunnel")
-    Deployment_Node(node_runtime, "Node.js process", "Node.js 22, npm start / npm run dev, переменные из .env") {
-        Container(bot, "Assistant Bot", "Node.js 22, Hono, @hono/node-server", "HTTP-сервер вебхука на localhost:PORT (по умолчанию 3000)")
+    Deployment_Node(cloudflared, "cloudflared", "Cloudflare Tunnel client, cloudflared tunnel --url http://127.0.0.1:54321")
+    Deployment_Node(register, "deno task register", "Разовый запуск после старта туннеля: WEBHOOK_URL=<туннель>/functions/v1, секреты из supabase/functions/.env")
+    Deployment_Node(docker, "Docker", "Локальный стек Supabase: supabase start") {
+        Deployment_Node(edge_runtime, "Edge Runtime", "supabase functions serve bot за API-шлюзом стека на 127.0.0.1:54321 (/functions/v1 -> функция), Deno 2, перезагрузка при изменении файлов; секреты из supabase/functions/.env") {
+            Container(bot, "Assistant Bot", "Supabase Edge Function, Deno, Hono", "Обработчик вебхука на /functions/v1/bot/webhook/telegram")
+        }
     }
 }
 
 Rel_D(user, telegram_api, "Отправляет сообщение боту", "Telegram-клиент, MTProto")
-Rel_R(telegram_api, cf_edge, "Доставляет обновление", "HTTPS POST WEBHOOK_URL/webhook/telegram")
+Rel_R(telegram_api, cf_edge, "Доставляет обновление", "HTTPS POST <туннель>/functions/v1/bot/webhook/telegram, секрет в X-Telegram-Bot-Api-Secret-Token")
 Rel_D(cf_edge, cloudflared, "Передаёт запрос в туннель", "QUIC, соединение открыто cloudflared")
-Rel_R(cloudflared, bot, "Проксирует запрос", "HTTP localhost:3000")
-Rel_L(bot, telegram_api, "setWebhook и setMyCommands при старте, sendMessage и sendPhoto для ответа", "HTTPS/JSON")
+Rel_D(cloudflared, bot, "Проксирует запрос", "HTTP 127.0.0.1:54321")
+Rel_U(register, telegram_api, "Регистрирует вебхук на адрес туннеля и меню команд", "HTTPS/JSON: setWebhook, setMyCommands")
+Rel_L(bot, telegram_api, "Отправляет ответ", "HTTPS/JSON: sendMessage, sendPhoto")
 Rel_D(bot, weather_api, "Запрашивает текущую погоду по /weather", "HTTPS/JSON: GET /v1/current.json")
 Rel_D(bot, frankfurter, "Запрашивает курс между двумя валютами по /convert", "HTTPS/JSON: GET /v2/rate/{base}/{quote}")
 Rel_D(bot, joke_api, "Запрашивает случайную шутку по /joke", "HTTPS/JSON: GET /joke/{категория}?safe-mode")
