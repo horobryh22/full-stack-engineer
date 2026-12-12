@@ -1,16 +1,16 @@
-import { telegram } from '../adapters/telegram.js';
-import { commandsPresenter } from '../presentation/presenters/commands-presenter.js';
+import { telegram } from '../adapters/telegram.ts';
+import { commandsPresenter } from '../presentation/presenters/commands-presenter.ts';
 
 export const commandsUseCase = {
   register() {
     return telegram.setMyCommands(commandsPresenter.catalogue);
   },
 
-  start({ chatId, firstName }) {
+  start({ chatId, firstName }: { chatId: number; firstName?: string }) {
     return telegram.sendMessage(chatId, commandsPresenter.start({ firstName }));
   },
 
-  unknown({ chatId }) {
+  unknown({ chatId }: { chatId: number }) {
     return telegram.sendMessage(chatId, commandsPresenter.unknown());
   },
 };

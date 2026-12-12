@@ -1,13 +1,13 @@
-import { telegram } from '../adapters/telegram.js';
-import { weatherApi } from '../adapters/weather-api.js';
-import { weatherPresenter } from '../presentation/presenters/weather-presenter.js';
+import { telegram } from '../adapters/telegram.ts';
+import { weatherApi } from '../adapters/weather-api.ts';
+import { weatherPresenter } from '../presentation/presenters/weather-presenter.ts';
 
 export const weatherUseCase = {
-  isValid({ city }) {
+  isValid({ city }: { city: string }) {
     return Boolean(city);
   },
 
-  async current({ chatId, city }) {
+  async current({ chatId, city }: { chatId: number; city: string }) {
     if (!weatherUseCase.isValid({ city })) {
       await telegram.sendMessage(chatId, weatherPresenter.invalid());
       return;

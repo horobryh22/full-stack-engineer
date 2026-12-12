@@ -1,13 +1,13 @@
-import { jokeApi } from '../adapters/joke-api.js';
-import { telegram } from '../adapters/telegram.js';
-import { jokePresenter } from '../presentation/presenters/joke-presenter.js';
+import { jokeApi } from '../adapters/joke-api.ts';
+import { telegram } from '../adapters/telegram.ts';
+import { jokePresenter } from '../presentation/presenters/joke-presenter.ts';
 
 export const jokeUseCase = {
-  isValid({ words }) {
+  isValid({ words }: { words: string[] }) {
     return words.length <= 1;
   },
 
-  async random({ chatId, words }) {
+  async random({ chatId, words }: { chatId: number; words: string[] }) {
     if (!jokeUseCase.isValid({ words })) {
       await telegram.sendMessage(chatId, jokePresenter.invalid());
       return;

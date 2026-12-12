@@ -1,9 +1,9 @@
-import { env } from '../env.js';
+import { env } from '../env.ts';
 
 const API_URL = `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}`;
 
 export const telegram = {
-  async setWebhook(url, secretToken) {
+  async setWebhook(url: string, secretToken: string) {
     const response = await fetch(`${API_URL}/setWebhook`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -13,7 +13,7 @@ export const telegram = {
     if (!data.ok) throw new Error(`setWebhook failed: ${data.description}`);
   },
 
-  async setMyCommands(commands) {
+  async setMyCommands(commands: { name: string; description: string }[]) {
     const response = await fetch(`${API_URL}/setMyCommands`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -25,7 +25,7 @@ export const telegram = {
     if (!data.ok) throw new Error(`setMyCommands failed: ${data.description}`);
   },
 
-  async sendPhoto(chatId, photoUrl) {
+  async sendPhoto(chatId: number, photoUrl: string) {
     const response = await fetch(`${API_URL}/sendPhoto`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -35,7 +35,7 @@ export const telegram = {
     if (!data.ok) throw new Error(`sendPhoto failed: ${data.description}`);
   },
 
-  async sendMessage(chatId, text) {
+  async sendMessage(chatId: number, text: string) {
     await fetch(`${API_URL}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

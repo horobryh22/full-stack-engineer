@@ -1,10 +1,10 @@
-import { dogApi } from '../adapters/dog-api.js';
-import { telegram } from '../adapters/telegram.js';
-import { dogPresenter } from '../presentation/presenters/dog-presenter.js';
+import { dogApi } from '../adapters/dog-api.ts';
+import { telegram } from '../adapters/telegram.ts';
+import { dogPresenter } from '../presentation/presenters/dog-presenter.ts';
 
 export const dogUseCase = {
-  async random({ chatId }) {
-    let imageUrl;
+  async random({ chatId }: { chatId: number }) {
+    let imageUrl: string;
     try {
       imageUrl = await dogApi.getRandomImage();
     } catch (error) {

@@ -8,45 +8,53 @@ skinparam ranksep 100
 
 title Диаграмма компонентов — Assistant Bot: /start, непонятный ввод и меню команд
 
-' Фича: /start, подсказка при непонятном вводе и публикация меню команд при старте. Общая картина — 02-container.puml.
+' Фича: /start, подсказка при непонятном вводе и публикация меню команд скриптом регистрации. Общая картина — 02-container.puml.
 ' Ряды сверху вниз: presentation, application, adapters, внешние системы.
-' Composition Root и Env Config стоят вне слоёв: Composition Root вызывает register при старте, поэтому они показаны здесь.
+' Composition Root, Register Script и Env Config стоят вне слоёв: скрипт регистрации вызывает register, поэтому они показаны здесь.
+' Register Script — вне контейнера: он лежит в supabase/scripts/ и не деплоится вместе с функцией.
+
+Person(developer, "Разработчик", "Запускает deno task register после первого деплоя и при смене адреса, секрета или меню")
+
+Component(register_script, "Register Script", "TypeScript Module, Deno", "scripts/register.ts: разовый запуск, не входит в функцию; проверяет WEBHOOK_URL, берёт WEBHOOK_PATH из webhook.ts, вызывает telegram.setWebhook и commandsUseCase.register")
 
 System_Ext(telegram_in, "Telegram Bot API", "Доставляет обновления в вебхук")
 
-Container_Boundary(bot, "Assistant Bot — Node.js 22, Hono") {
-    Component(env_config, "Env Config", "JavaScript Module, zod", "env.js: валидирует process.env; index.js — PORT, WEBHOOK_URL, SECRET; webhook.js — SECRET; telegram.js — BOT_TOKEN; weather-api.js — WEATHER_API_KEY")
-    Component(composition_root, "Composition Root", "JavaScript Module", "index.js: при старте вызывает telegram.setWebhook и commandsUseCase.register")
+Container_Boundary(bot, "Assistant Bot — Supabase Edge Function, Deno, TypeScript") {
+    Component(env_config, "Env Config", "TypeScript Module, zod", "src/env.ts: валидирует Deno.env; webhook.ts и register.ts — SECRET; telegram.ts — BOT_TOKEN; weather-api.ts — WEATHER_API_KEY")
+    Component(composition_root, "Composition Root", "TypeScript Module", "functions/bot/index.ts: export default { fetch } без фреймворка; POST на WEBHOOK_PATH (/bot/webhook/telegram) передаёт в Webhook Route, иначе 404 или 405; при старте больше ничего не вызывает")
 
-    Boundary(presentation_layer, "Presentation — presentation/", "Module") {
-        Component(webhook_route, "Webhook Route", "JavaScript Module", "presentation/webhook.js: проверяет секрет, разбирает Update, по /start и непонятному вводу вызывает use case")
-        Component(commands_presenter, "Commands Presenter", "JavaScript Module", "presentation/presenters/commands-presenter.js: приветствие /start с примерами /convert, /weather, /joke и /dog; подсказка при непонятном вводе с /convert, /weather, /joke и /dog; каталог команд")
+    Boundary(presentation_layer, "Presentation — src/presentation/", "Module") {
+        Component(webhook_route, "Webhook Route", "TypeScript Module", "src/presentation/webhook.ts: проверяет секрет, разбирает Update, по /start и непонятному вводу вызывает use case")
+        Component(commands_presenter, "Commands Presenter", "TypeScript Module", "src/presentation/presenters/commands-presenter.ts: приветствие /start с примерами /convert, /weather, /joke и /dog; подсказка при непонятном вводе с /convert, /weather, /joke и /dog; каталог команд")
     }
 
-    Boundary(application_layer, "Application — application/", "Module") {
-        Component(commands_use_case, "Commands Use Case", "JavaScript Module", "application/commands-use-case.js: отправляет приветствие и подсказку; публикует каталог команд в Telegram")
+    Boundary(application_layer, "Application — src/application/", "Module") {
+        Component(commands_use_case, "Commands Use Case", "TypeScript Module", "src/application/commands-use-case.ts: отправляет приветствие и подсказку; публикует каталог команд в Telegram")
     }
 
-    Boundary(adapters_layer, "Adapters — adapters/", "Module") {
-        Component(telegram_adapter, "Telegram Adapter", "JavaScript Module", "adapters/telegram.js: sendMessage, setWebhook, setMyCommands")
+    Boundary(adapters_layer, "Adapters — src/adapters/", "Module") {
+        Component(telegram_adapter, "Telegram Adapter", "TypeScript Module", "src/adapters/telegram.ts: sendMessage, setWebhook, setMyCommands")
     }
 }
 
 System_Ext(telegram_out, "Telegram Bot API", "Принимает ответы бота")
 
-Rel_D(telegram_in, webhook_route, "Доставляет Update", "HTTPS POST /webhook/telegram, JSON")
+Rel_D(telegram_in, composition_root, "Доставляет Update", "HTTPS POST /functions/v1/bot/webhook/telegram, JSON")
 Rel_D(webhook_route, commands_use_case, "Вызывает start или unknown", "ESM import")
-Rel_L(composition_root, env_config, "Читает PORT, WEBHOOK_URL и TELEGRAM_WEBHOOK_SECRET", "ESM import")
-Rel_D(composition_root, commands_use_case, "Вызывает register при старте", "ESM import")
+Rel_D(developer, register_script, "Запускает с WEBHOOK_URL", "deno task register")
+Rel_D(composition_root, webhook_route, "Передаёт POST /bot/webhook/telegram", "ESM import")
+Rel_L(register_script, env_config, "Читает TELEGRAM_WEBHOOK_SECRET", "ESM import")
+Rel_D(register_script, commands_use_case, "Вызывает register", "ESM import")
+Rel_D(register_script, telegram_adapter, "Вызывает setWebhook", "ESM import")
 Rel_U(commands_use_case, commands_presenter, "Берёт текст ответа и каталог команд", "ESM import")
 Rel_D(commands_use_case, telegram_adapter, "Вызывает sendMessage и setMyCommands", "ESM import")
 Rel_D(telegram_adapter, telegram_out, "Вызывает setWebhook, setMyCommands и sendMessage", "HTTPS/JSON")
 
-Lay_R(composition_root, webhook_route)
 Lay_R(webhook_route, commands_presenter)
 
 legend right
   <color:#000000><b>Легенда</b></color>
+  |<#08427B><color:#FFFFFF> Человек </color>|
   |<#85BBF0><color:#000000> Компонент (наш код) </color>|
   |<#999999><color:#FFFFFF> Внешняя система </color>|
   |<#FFFFFF><color:#444444> - - -  Граница контейнера / модуля </color>|

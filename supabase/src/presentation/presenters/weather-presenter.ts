@@ -1,4 +1,4 @@
-const CONDITION_TEXT = {
+const CONDITION_TEXT: Record<string, string> = {
   'clear': 'ясно',
   'partly-cloudy': 'переменная облачность',
   'cloudy': 'облачно',
@@ -49,16 +49,24 @@ const CONDITION_TEXT = {
 
 const HINT = 'Формат: /weather <город>\nНапример: /weather Минск';
 
-const capitalize = (text) => text[0].toUpperCase() + text.slice(1);
+const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1);
 
 export const weatherPresenter = {
   invalid: () => `🤔 Не указан город.\n${HINT}`,
 
-  cityNotFound: (city) => `❌ Не нашёл город «${city}».\n${HINT}`,
+  cityNotFound: (city: string) => `❌ Не нашёл город «${city}».\n${HINT}`,
 
   unavailable: () => '⚠️ Сервис погоды сейчас недоступен, попробуй позже.',
 
-  current: ({ place, time, temperature, feelsLike, humidity, windSpeed, condition }) =>
+  current: ({ place, time, temperature, feelsLike, humidity, windSpeed, condition }: {
+    place: { name: string; country: string };
+    time: string;
+    temperature: number;
+    feelsLike: number;
+    humidity: number;
+    windSpeed: number;
+    condition: string;
+  }) =>
     `🌤 ${place.name}, ${place.country} (${time})\n` +
     `${capitalize(CONDITION_TEXT[condition] ?? 'без описания')}, ${temperature}°C (ощущается как ${feelsLike}°C)\n` +
     `Ветер ${windSpeed} км/ч, влажность ${humidity}%`,

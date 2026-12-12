@@ -1,7 +1,7 @@
 const RATE_URL = 'https://api.frankfurter.dev/v2/rate';
 
 export const frankfurter = {
-  async getRate(from, to) {
+  async getRate(from: string, to: string): Promise<{ rate: number; date: string } | { unknownCurrency: string }> {
     const url = `${RATE_URL}/${encodeURIComponent(from)}/${encodeURIComponent(to)}`;
     const response = await fetch(url);
     if (response.status === 422) {

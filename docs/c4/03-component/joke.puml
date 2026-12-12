@@ -14,26 +14,26 @@ title Диаграмма компонентов — Assistant Bot: шутки (/
 
 System_Ext(telegram_in, "Telegram Bot API", "Доставляет обновления в вебхук")
 
-Container_Boundary(bot, "Assistant Bot — Node.js 22, Hono") {
-    Boundary(presentation_layer, "Presentation — presentation/", "Module") {
-        Component(webhook_route, "Webhook Route", "JavaScript Module", "presentation/webhook.js: проверяет секрет, разбирает Update, по команде /joke вызывает use case")
-        Component(joke_presenter, "Joke Presenter", "JavaScript Module", "presentation/presenters/joke-presenter.js: текст шутки из одной или двух частей, неверный формат запроса, нет шуток в категории, ошибка сервиса; подсказка формата")
+Container_Boundary(bot, "Assistant Bot — Supabase Edge Function, Deno, TypeScript") {
+    Boundary(presentation_layer, "Presentation — src/presentation/", "Module") {
+        Component(webhook_route, "Webhook Route", "TypeScript Module", "src/presentation/webhook.ts: проверяет секрет, разбирает Update, по команде /joke вызывает use case")
+        Component(joke_presenter, "Joke Presenter", "TypeScript Module", "src/presentation/presenters/joke-presenter.ts: текст шутки из одной или двух частей, неверный формат запроса, нет шуток в категории, ошибка сервиса; подсказка формата")
     }
 
-    Boundary(application_layer, "Application — application/", "Module") {
-        Component(joke_use_case, "Joke Use Case", "JavaScript Module", "application/joke-use-case.js: проверяет ввод (категория — одно слово), запрашивает шутку из любой или указанной категории, отправляет ответ")
+    Boundary(application_layer, "Application — src/application/", "Module") {
+        Component(joke_use_case, "Joke Use Case", "TypeScript Module", "src/application/joke-use-case.ts: проверяет ввод (категория — одно слово), запрашивает шутку из любой или указанной категории, отправляет ответ")
     }
 
-    Boundary(adapters_layer, "Adapters — adapters/", "Module") {
-        Component(joke_api_adapter, "JokeAPI Adapter", "JavaScript Module", "adapters/joke-api.js: getJoke в безопасном режиме; вид шутки single/twopart -> нейтральное значение; null, если для категории нет шуток")
-        Component(telegram_adapter, "Telegram Adapter", "JavaScript Module", "adapters/telegram.js: sendMessage")
+    Boundary(adapters_layer, "Adapters — src/adapters/", "Module") {
+        Component(joke_api_adapter, "JokeAPI Adapter", "TypeScript Module", "src/adapters/joke-api.ts: getJoke в безопасном режиме; вид шутки single/twopart -> нейтральное значение; null, если для категории нет шуток")
+        Component(telegram_adapter, "Telegram Adapter", "TypeScript Module", "src/adapters/telegram.ts: sendMessage")
     }
 }
 
 System_Ext(joke_api, "JokeAPI", "Шутки, без ключа")
 System_Ext(telegram_out, "Telegram Bot API", "Принимает ответы бота")
 
-Rel_D(telegram_in, webhook_route, "Доставляет Update", "HTTPS POST /webhook/telegram, JSON")
+Rel_D(telegram_in, webhook_route, "Доставляет Update", "HTTPS POST /functions/v1/bot/webhook/telegram, JSON")
 Rel_D(webhook_route, joke_use_case, "Вызывает random для /joke", "ESM import")
 Rel_U(joke_use_case, joke_presenter, "Берёт текст ответа", "ESM import")
 Rel_D(joke_use_case, joke_api_adapter, "Вызывает getJoke", "ESM import")

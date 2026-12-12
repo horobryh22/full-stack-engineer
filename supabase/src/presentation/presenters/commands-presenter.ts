@@ -1,4 +1,4 @@
-const COMMANDS = [
+const COMMANDS: { name: string; description: string; usage?: string }[] = [
 
   { name: 'start', description: 'Приветствие и примеры команд' },
 
@@ -31,7 +31,7 @@ const COMMANDS = [
 export const commandsPresenter = {
   catalogue: COMMANDS,
 
-  start: ({ firstName }) =>
+  start: ({ firstName }: { firstName?: string }) =>
     `👋 Привет${firstName ? `, ${firstName}` : ''}! Я умею конвертировать валюты, показывать погоду, шутить и присылать фото собак.\n` +
     'Попробуй, например:\n/convert 100 USD EUR\n/weather Минск\n/joke programming\n/dog',
 

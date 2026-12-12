@@ -1,0 +1,13 @@
+{
+  "imports": {
+    "zod": "npm:zod@4.6.7"
+  },
+  "lint": {
+    "rules": { "exclude": ["require-await"] }
+  },
+  "tasks": {
+    "check": "deno check functions/bot/index.ts scripts/register.ts && deno lint functions src scripts",
+    "register": "deno run --allow-net --allow-env --env-file=functions/.env scripts/register.ts",
+    "register:prod": "deno run --allow-net --allow-env --env-file=functions/.env.production.local scripts/register.ts"
+  }
+}
