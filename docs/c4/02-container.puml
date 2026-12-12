@@ -25,7 +25,7 @@ System_Boundary(assistant_bot_system, "Telegram Assistant Bot") {
 }
 
 Rel_D(user, telegram_api, "Отправляет сообщение боту", "Telegram-клиент, MTProto")
-Rel_R(telegram_api, bot, "Доставляет обновление (Update)", "HTTPS POST /functions/v1/bot/webhook/telegram, JSON, секрет в заголовке")
+Rel_R(telegram_api, bot, "Доставляет обновление (Update)", "HTTPS POST /bot/webhook/telegram, JSON, секрет в заголовке")
 Rel_L(bot, telegram_api, "Отправляет ответы", "HTTPS/JSON: sendMessage, sendPhoto")
 Rel_D(bot, weather_api, "Запрашивает текущую погоду в городе", "HTTPS/JSON: GET /v1/current.json?key&q")
 Rel_D(bot, frankfurter, "Запрашивает курс между двумя валютами", "HTTPS/JSON: GET /v2/rate/{base}/{quote}")
