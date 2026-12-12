@@ -42,7 +42,7 @@ async function route({ chat, from, text = '' }) {
   }
 }
 
-webhook.post('/telegram', async (c) => {
+webhook.post(WEBHOOK_PATH, async (c) => {
   const token = c.req.header('X-Telegram-Bot-Api-Secret-Token') ?? '';
   if (!timingSafeEqual(sha256(token), SECRET_HASH)) {
     return c.text('Unauthorized', 401);
@@ -51,7 +51,7 @@ webhook.post('/telegram', async (c) => {
   const update = await c.req.json().catch(() => null);
 
   if (update?.message?.chat) {
-    route(update.message).catch(console.error);
+    EdgeRuntime.waitUntil(route(update.message).catch(console.error));
   }
 
   return c.body(null, 200);
