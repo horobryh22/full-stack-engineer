@@ -8,15 +8,18 @@ skinparam ranksep 100
 
 title Диаграмма компонентов — Assistant Bot: /start, непонятный ввод и меню команд
 
-' Фича: /start, подсказка при непонятном вводе и публикация меню команд при старте. Общая картина — 02-container.puml.
+' Фича: /start, подсказка при непонятном вводе и публикация меню команд скриптом регистрации. Общая картина — 02-container.puml.
 ' Ряды сверху вниз: presentation, application, adapters, внешние системы.
-' Composition Root и Env Config стоят вне слоёв: Composition Root вызывает register при старте, поэтому они показаны здесь.
+' Composition Root, Register Script и Env Config стоят вне слоёв: скрипт регистрации вызывает register, поэтому они показаны здесь.
+
+Person(developer, "Разработчик", "Запускает deno task register после первого деплоя и при смене адреса, секрета или меню")
 
 System_Ext(telegram_in, "Telegram Bot API", "Доставляет обновления в вебхук")
 
-Container_Boundary(bot, "Assistant Bot — Node.js 22, Hono") {
-    Component(env_config, "Env Config", "JavaScript Module, zod", "env.js: валидирует process.env; index.js — PORT, WEBHOOK_URL, SECRET; webhook.js — SECRET; telegram.js — BOT_TOKEN; weather-api.js — WEATHER_API_KEY")
-    Component(composition_root, "Composition Root", "JavaScript Module", "index.js: при старте вызывает telegram.setWebhook и commandsUseCase.register")
+Container_Boundary(bot, "Assistant Bot — Supabase Edge Function, Deno, Hono") {
+    Component(env_config, "Env Config", "JavaScript Module, zod", "env.js: валидирует Deno.env; webhook.js и register.js — SECRET; telegram.js — BOT_TOKEN; weather-api.js — WEATHER_API_KEY")
+    Component(composition_root, "Composition Root", "JavaScript Module", "index.js: монтирует Webhook Route под /bot/webhook и отдаёт fetch рантайму Supabase; при старте ничего не вызывает")
+    Component(register_script, "Register Script", "JavaScript Module, Deno", "scripts/register.js: разовый запуск, не входит в функцию; проверяет WEBHOOK_URL, вызывает telegram.setWebhook и commandsUseCase.register")
 
     Boundary(presentation_layer, "Presentation — presentation/", "Module") {
         Component(webhook_route, "Webhook Route", "JavaScript Module", "presentation/webhook.js: проверяет секрет, разбирает Update, по /start и непонятному вводу вызывает use case")
@@ -34,19 +37,23 @@ Container_Boundary(bot, "Assistant Bot — Node.js 22, Hono") {
 
 System_Ext(telegram_out, "Telegram Bot API", "Принимает ответы бота")
 
-Rel_D(telegram_in, webhook_route, "Доставляет Update", "HTTPS POST /webhook/telegram, JSON")
+Rel_D(telegram_in, webhook_route, "Доставляет Update", "HTTPS POST /functions/v1/bot/webhook/telegram, JSON")
 Rel_D(webhook_route, commands_use_case, "Вызывает start или unknown", "ESM import")
-Rel_L(composition_root, env_config, "Читает PORT, WEBHOOK_URL и TELEGRAM_WEBHOOK_SECRET", "ESM import")
-Rel_D(composition_root, commands_use_case, "Вызывает register при старте", "ESM import")
+Rel_D(developer, register_script, "Запускает с WEBHOOK_URL", "deno task register")
+Rel_D(composition_root, webhook_route, "Монтирует под /bot/webhook", "ESM import")
+Rel_L(register_script, env_config, "Читает TELEGRAM_WEBHOOK_SECRET", "ESM import")
+Rel_D(register_script, commands_use_case, "Вызывает register", "ESM import")
+Rel_D(register_script, telegram_adapter, "Вызывает setWebhook", "ESM import")
 Rel_U(commands_use_case, commands_presenter, "Берёт текст ответа и каталог команд", "ESM import")
 Rel_D(commands_use_case, telegram_adapter, "Вызывает sendMessage и setMyCommands", "ESM import")
 Rel_D(telegram_adapter, telegram_out, "Вызывает setWebhook, setMyCommands и sendMessage", "HTTPS/JSON")
 
-Lay_R(composition_root, webhook_route)
+Lay_R(register_script, composition_root)
 Lay_R(webhook_route, commands_presenter)
 
 legend right
   <color:#000000><b>Легенда</b></color>
+  |<#08427B><color:#FFFFFF> Человек </color>|
   |<#85BBF0><color:#000000> Компонент (наш код) </color>|
   |<#999999><color:#FFFFFF> Внешняя система </color>|
   |<#FFFFFF><color:#444444> - - -  Граница контейнера / модуля </color>|

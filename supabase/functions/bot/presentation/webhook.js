@@ -51,7 +51,9 @@ webhook.post(WEBHOOK_PATH, async (c) => {
   const update = await c.req.json().catch(() => null);
 
   if (update?.message?.chat) {
-    EdgeRuntime.waitUntil(route(update.message).catch(console.error));
+    const processing = route(update.message).catch(console.error);
+    // Outside the Supabase runtime (webhook.request() in tests) there is no EdgeRuntime; the promise still runs.
+    globalThis.EdgeRuntime?.waitUntil(processing);
   }
 
   return c.body(null, 200);
