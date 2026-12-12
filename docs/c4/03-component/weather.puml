@@ -14,19 +14,19 @@ title Диаграмма компонентов — Assistant Bot: погода 
 
 System_Ext(telegram_in, "Telegram Bot API", "Доставляет обновления в вебхук")
 
-Container_Boundary(bot, "Assistant Bot — Supabase Edge Function, Deno") {
+Container_Boundary(bot, "Assistant Bot — Supabase Edge Function, Deno, TypeScript") {
     Boundary(presentation_layer, "Presentation — presentation/", "Module") {
-        Component(webhook_route, "Webhook Route", "JavaScript Module", "presentation/webhook.js: проверяет секрет, разбирает Update, по команде /weather вызывает use case")
-        Component(weather_presenter, "Weather Presenter", "JavaScript Module", "presentation/presenters/weather-presenter.js: текст ответа о погоде, подсказка без города, город не найден, ошибка сервиса; код погоды -> слова")
+        Component(webhook_route, "Webhook Route", "TypeScript Module", "presentation/webhook.ts: проверяет секрет, разбирает Update, по команде /weather вызывает use case")
+        Component(weather_presenter, "Weather Presenter", "TypeScript Module", "presentation/presenters/weather-presenter.ts: текст ответа о погоде, подсказка без города, город не найден, ошибка сервиса; код погоды -> слова")
     }
 
     Boundary(application_layer, "Application — application/", "Module") {
-        Component(weather_use_case, "Weather Use Case", "JavaScript Module", "application/weather-use-case.js: проверяет ввод, запрашивает текущую погоду по названию города, отправляет ответ")
+        Component(weather_use_case, "Weather Use Case", "TypeScript Module", "application/weather-use-case.ts: проверяет ввод, запрашивает текущую погоду по названию города, отправляет ответ")
     }
 
     Boundary(adapters_layer, "Adapters — adapters/", "Module") {
-        Component(weather_api_adapter, "WeatherAPI Adapter", "JavaScript Module", "adapters/weather-api.js: getCurrentWeather; код погоды -> нейтральное значение; null, если город не найден")
-        Component(telegram_adapter, "Telegram Adapter", "JavaScript Module", "adapters/telegram.js: sendMessage")
+        Component(weather_api_adapter, "WeatherAPI Adapter", "TypeScript Module", "adapters/weather-api.ts: getCurrentWeather; код погоды -> нейтральное значение; null, если город не найден")
+        Component(telegram_adapter, "Telegram Adapter", "TypeScript Module", "adapters/telegram.ts: sendMessage")
     }
 }
 

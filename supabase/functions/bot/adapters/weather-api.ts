@@ -1,10 +1,10 @@
-import { env } from '../env.js';
+import { env } from '../env.ts';
 
 const CURRENT_URL = 'https://api.weatherapi.com/v1/current.json';
 const LOCATION_NOT_FOUND = 1006;
 
 // WeatherAPI condition codes (https://www.weatherapi.com/docs/conditions.json) -> provider-neutral conditions
-const CONDITIONS = {
+const CONDITIONS: Record<number, string> = {
   1000: 'clear',
   1003: 'partly-cloudy',
   1006: 'cloudy',
@@ -68,7 +68,7 @@ const CONDITIONS = {
 };
 
 export const weatherApi = {
-  async getCurrentWeather(city) {
+  async getCurrentWeather(city: string) {
     const params = new URLSearchParams({ key: env.WEATHER_API_KEY, q: city });
     const response = await fetch(`${CURRENT_URL}?${params}`);
 

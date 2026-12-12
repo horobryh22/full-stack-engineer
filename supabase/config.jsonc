@@ -468,8 +468,7 @@
   "functions": {
     "bot": {
       // Telegram calls the webhook without a Supabase JWT; the secret token header is checked in code.
-      "verify_jwt": false,
-      "entrypoint": "./functions/bot/index.js"
+      "verify_jwt": false
     }
   },
 

@@ -16,22 +16,22 @@ Person(developer, "Разработчик", "Запускает deno task regist
 
 System_Ext(telegram_in, "Telegram Bot API", "Доставляет обновления в вебхук")
 
-Container_Boundary(bot, "Assistant Bot — Supabase Edge Function, Deno") {
-    Component(env_config, "Env Config", "JavaScript Module, zod", "env.js: валидирует Deno.env; webhook.js и register.js — SECRET; telegram.js — BOT_TOKEN; weather-api.js — WEATHER_API_KEY")
-    Component(composition_root, "Composition Root", "JavaScript Module", "index.js: export default { fetch } без фреймворка; POST на WEBHOOK_PATH (/bot/webhook/telegram) передаёт в Webhook Route, иначе 404 или 405; при старте больше ничего не вызывает")
-    Component(register_script, "Register Script", "JavaScript Module, Deno", "scripts/register.js: разовый запуск, не входит в функцию; проверяет WEBHOOK_URL, берёт WEBHOOK_PATH из webhook.js, вызывает telegram.setWebhook и commandsUseCase.register")
+Container_Boundary(bot, "Assistant Bot — Supabase Edge Function, Deno, TypeScript") {
+    Component(env_config, "Env Config", "TypeScript Module, zod", "env.ts: валидирует Deno.env; webhook.ts и register.ts — SECRET; telegram.ts — BOT_TOKEN; weather-api.ts — WEATHER_API_KEY")
+    Component(composition_root, "Composition Root", "TypeScript Module", "index.ts: export default { fetch } без фреймворка; POST на WEBHOOK_PATH (/bot/webhook/telegram) передаёт в Webhook Route, иначе 404 или 405; при старте больше ничего не вызывает")
+    Component(register_script, "Register Script", "TypeScript Module, Deno", "scripts/register.ts: разовый запуск, не входит в функцию; проверяет WEBHOOK_URL, берёт WEBHOOK_PATH из webhook.ts, вызывает telegram.setWebhook и commandsUseCase.register")
 
     Boundary(presentation_layer, "Presentation — presentation/", "Module") {
-        Component(webhook_route, "Webhook Route", "JavaScript Module", "presentation/webhook.js: проверяет секрет, разбирает Update, по /start и непонятному вводу вызывает use case")
-        Component(commands_presenter, "Commands Presenter", "JavaScript Module", "presentation/presenters/commands-presenter.js: приветствие /start с примерами /convert, /weather, /joke и /dog; подсказка при непонятном вводе с /convert, /weather, /joke и /dog; каталог команд")
+        Component(webhook_route, "Webhook Route", "TypeScript Module", "presentation/webhook.ts: проверяет секрет, разбирает Update, по /start и непонятному вводу вызывает use case")
+        Component(commands_presenter, "Commands Presenter", "TypeScript Module", "presentation/presenters/commands-presenter.ts: приветствие /start с примерами /convert, /weather, /joke и /dog; подсказка при непонятном вводе с /convert, /weather, /joke и /dog; каталог команд")
     }
 
     Boundary(application_layer, "Application — application/", "Module") {
-        Component(commands_use_case, "Commands Use Case", "JavaScript Module", "application/commands-use-case.js: отправляет приветствие и подсказку; публикует каталог команд в Telegram")
+        Component(commands_use_case, "Commands Use Case", "TypeScript Module", "application/commands-use-case.ts: отправляет приветствие и подсказку; публикует каталог команд в Telegram")
     }
 
     Boundary(adapters_layer, "Adapters — adapters/", "Module") {
-        Component(telegram_adapter, "Telegram Adapter", "JavaScript Module", "adapters/telegram.js: sendMessage, setWebhook, setMyCommands")
+        Component(telegram_adapter, "Telegram Adapter", "TypeScript Module", "adapters/telegram.ts: sendMessage, setWebhook, setMyCommands")
     }
 }
 

@@ -1,7 +1,7 @@
-import { webhook, WEBHOOK_PATH } from './presentation/webhook.js';
+import { webhook, WEBHOOK_PATH } from './presentation/webhook.ts';
 
 export default {
-  fetch(req) {
+  fetch(req: Request) {
     const { pathname } = new URL(req.url);
 
     if (pathname !== WEBHOOK_PATH) {

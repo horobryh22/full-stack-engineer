@@ -1,9 +1,11 @@
-import { frankfurter } from '../adapters/frankfurter.js';
-import { telegram } from '../adapters/telegram.js';
-import { currencyPresenter } from '../presentation/presenters/currency-presenter.js';
+import { frankfurter } from '../adapters/frankfurter.ts';
+import { telegram } from '../adapters/telegram.ts';
+import { currencyPresenter } from '../presentation/presenters/currency-presenter.ts';
+
+type Conversion = { amount: string; from: string; to: string };
 
 export const currencyUseCase = {
-  isValid({ amount, from, to }) {
+  isValid({ amount, from, to }: Conversion) {
     return (
       /^\d+(?:[.,]\d+)?$/.test(amount) &&
       Number(amount.replace(',', '.')) > 0 &&
@@ -12,7 +14,7 @@ export const currencyUseCase = {
     );
   },
 
-  async convert({ chatId, amount, from, to }) {
+  async convert({ chatId, amount, from, to }: Conversion & { chatId: number }) {
     if (!currencyUseCase.isValid({ amount, from, to })) {
       await telegram.sendMessage(chatId, currencyPresenter.invalid());
       return;
@@ -24,7 +26,7 @@ export const currencyUseCase = {
 
     try {
       const result = await frankfurter.getRate(base, quote);
-      if (result.unknownCurrency) {
+      if ('unknownCurrency' in result) {
         await telegram.sendMessage(chatId, currencyPresenter.unknownCurrency(result.unknownCurrency));
         return;
       }

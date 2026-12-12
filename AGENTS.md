@@ -26,7 +26,7 @@ The `in-arch-*` skills describe a generic `docs/architecture/` layout. In this r
 
 ## C4 level 3 rules
 
-- Level 3 is split by feature: one file per application use case module (`<name>-use-case.js`) with the presenter and adapters it uses. There is no overview diagram: it was as overloaded as the single diagram it replaced and went stale first; the container as a whole is level 2. A new feature is a new file; existing feature diagrams are not redrawn.
+- Level 3 is split by feature: one file per application use case module (`<name>-use-case.ts`) with the presenter and adapters it uses. There is no overview diagram: it was as overloaded as the single diagram it replaced and went stale first; the container as a whole is level 2. A new feature is a new file; existing feature diagrams are not redrawn.
 - A component diagram with more than about 10 elements, or with two groups of arrows crossing each other, is split by feature instead of squeezing the layout.
 - Shared components (Webhook Route, Telegram Adapter) are repeated in every file that needs them, with the same alias, name and description wording. Local `!include` between diagrams is not used: every `.puml` must render on its own.
 - Use case -> presenter arrows go up (`Rel_U`), because the use case is the caller (see the temporary exception in `supabase/functions/bot/AGENTS.md`). Composition Root, Register Script and Env Config (outside the layers) are drawn once, in the diagram of the feature they take part in (`commands.puml`: the composition root passes the webhook path to the webhook route, the register script calls `register`).
@@ -41,7 +41,7 @@ The `in-arch-*` skills describe a generic `docs/architecture/` layout. In this r
 ## Deploy (Supabase)
 
 - One Supabase project for the repo (`supabase/` in the repo root, linked with `supabase link`; settings in `supabase/config.jsonc`). Each backend application is an Edge Function in `supabase/functions/<name>/` with its own `deno.json`; the bot is the function `bot`. Supabase recommends a few larger functions over one function per route; inside the bot function routing is a plain `fetch` handler (`export default { fetch }`) with `pathname`/`method` checks (no framework while there is a single route).
-- Function settings live in `config.jsonc` under `functions.<name>`: the bot needs `verify_jwt: false` (Telegram sends no Supabase JWT; the webhook checks its own secret header) and `entrypoint` (the code is JavaScript). A function missing from `config.jsonc` is not deployed by Supabase's GitHub integration.
+- Function settings live in `config.jsonc` under `functions.<name>`: the bot needs `verify_jwt: false` (Telegram sends no Supabase JWT; the webhook checks its own secret header). Functions are TypeScript with the default entrypoint `index.ts`, so `entrypoint` is not set. A function missing from `config.jsonc` is not deployed by Supabase's GitHub integration.
 - Deploy: `supabase functions deploy <name>`; there is no automatic deploy yet. Secrets: `supabase secrets set --env-file <file>`, applied without a redeploy; Supabase never returns their values, so the gitignored env file is the source of truth. Names starting with `SUPABASE_` are reserved.
 - Webhook and command menu are registered once by a script, not on deploy or function start (details, setup on a new machine and the local run: `supabase/functions/bot/AGENTS.md`).
 - Rollback: check out the previous commit and run `supabase functions deploy bot` again; the webhook URL does not change, so no re-registration is needed.
