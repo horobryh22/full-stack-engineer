@@ -1,0 +1,10 @@
+{
+  "imports": {
+    "hono": "npm:hono@4.13.19",
+    "zod": "npm:zod@4.6.7"
+  },
+  "tasks": {
+    "register": "deno run --allow-net --allow-env --env-file=../.env scripts/register.js",
+    "register:prod": "deno run --allow-net --allow-env --env-file=../.env.production.local scripts/register.js"
+  }
+}
