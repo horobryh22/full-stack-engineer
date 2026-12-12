@@ -9,7 +9,7 @@ import { WEBHOOK_PATH } from '../presentation/webhook.js';
 
 const result = z
   .url({ protocol: /^https$/, error: 'expected the HTTPS base URL of the functions, e.g. https://<ref>.supabase.co/functions/v1' })
-  .refine((url) => new URL(url).pathname.replace(/\/$/, '').endsWith('/functions/v1'), 'expected the URL to end with /functions/v1')
+  .refine((url) => URL.canParse(url) && new URL(url).pathname.replace(/\/$/, '').endsWith('/functions/v1'), 'expected the URL to end with /functions/v1')
   .safeParse(Deno.env.get('WEBHOOK_URL'));
 
 if (!result.success) {
