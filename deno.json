@@ -1,0 +1,24 @@
+{
+  "imports": {
+    "zod": "npm:zod@4.6.7"
+  },
+  "lint": {
+    "rules": { "exclude": ["require-await"] }
+  },
+  "tasks": {
+    "check": "deno check supabase/functions/bot/index.ts supabase/scripts/register.ts supabase/scripts/dev.ts && deno lint supabase/functions supabase/src supabase/scripts",
+    "sb:start": "supabase start -x gotrue,realtime,storage-api,imgproxy,mailpit,postgrest,postgres-meta,supavisor",
+    "sb:stop": "supabase stop",
+    "sb:serve": "supabase functions serve",
+    "sb:serve:debug": "supabase functions serve --inspect-mode run",
+    "tunnel": "cloudflared tunnel --url http://127.0.0.1:54321",
+    "tunnel:stop": "pkill -INT -f scripts/dev.ts; pkill -INT -f 'cloudflared tunnel --url http://127.0.0.1:54321'; true",
+    "dev:start": "deno run --allow-run=deno --allow-net=dns.google supabase/scripts/dev.ts",
+    "dev:stop": {
+      "command": "supabase stop",
+      "dependencies": ["tunnel:stop"]
+    },
+    "register": "deno run --allow-net --allow-env --env-file=supabase/functions/.env supabase/scripts/register.ts",
+    "register:prod": "deno run --allow-net --allow-env --env-file=supabase/functions/.env.production.local supabase/scripts/register.ts"
+  }
+}

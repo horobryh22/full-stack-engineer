@@ -23,9 +23,9 @@ System_Ext(dog_api, "Dog CEO API", "dog.ceo/api; без ключа")
 Deployment_Node(cf_edge, "Cloudflare Edge", "Cloudflare Quick Tunnel, публичный HTTPS-адрес *.trycloudflare.com, новый при каждом запуске")
 
 Deployment_Node(dev_machine, "Машина разработчика", "macOS") {
-    Deployment_Node(cloudflared, "cloudflared", "Cloudflare Tunnel client, cloudflared tunnel --url http://127.0.0.1:54321")
-    Deployment_Node(register, "deno task register", "Разовый запуск из supabase/ после старта туннеля: WEBHOOK_URL=<туннель>/functions/v1, секреты из supabase/functions/.env")
-    Deployment_Node(docker, "Docker", "Локальный стек Supabase: supabase start") {
+    Deployment_Node(cloudflared, "cloudflared", "Cloudflare Tunnel client, cloudflared tunnel --url http://127.0.0.1:54321; запускает deno task dev:start (задача tunnel)")
+    Deployment_Node(register, "deno task register", "Запускает deno task dev:start, когда адрес туннеля появился в DNS (проверка через dns.google): WEBHOOK_URL=<туннель>/functions/v1, секреты из supabase/functions/.env")
+    Deployment_Node(docker, "Docker", "Локальный стек Supabase без лишних контейнеров (db, kong, edge-runtime, studio с логами): запускает deno task dev:start (задача sb:start)") {
         Deployment_Node(edge_runtime, "Edge Runtime", "supabase functions serve за API-шлюзом стека на 127.0.0.1:54321 (/functions/v1 -> функция), Deno 2, перезагрузка при изменении файлов; секреты из supabase/functions/.env") {
             Container(bot, "Assistant Bot", "Supabase Edge Function, Deno, TypeScript", "Обработчик вебхука на /functions/v1/bot/webhook/telegram")
         }
