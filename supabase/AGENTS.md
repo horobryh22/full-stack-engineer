@@ -1,17 +1,22 @@
-# Telegram assistant bot (Supabase Edge Function): `supabase/`
+# Telegram assistant bot (Supabase Edge Functions): `supabase/`
 
-A [Supabase Edge Function](https://supabase.com/docs/guides/functions) named `bot`: TypeScript (strict, run by Deno as is, no build step) on the Supabase Edge Runtime (Deno 2), with no web framework: a `fetch` handler (`export default { fetch }`) on web standard `Request`/`Response`. Public URL: `https://<project-ref>.supabase.co/functions/v1/bot/webhook/telegram`; requests without the matching `X-Telegram-Bot-Api-Secret-Token` header get 401. Paths in this file are relative to `supabase/` unless they start with `supabase/`.
+One Supabase project for the repo (linked with `supabase link`, settings in `config.jsonc`) with two Edge Functions: `bot` and `health`. Repo-wide rules (docs layout, diagrams, shared root files): root `AGENTS.md`.
+
+`health` (`functions/health/index.ts`) is a public liveness check: `verify_jwt: false`, answers every request with 200 and `{"status":"ok"}`, imports nothing, reads no secrets and calls no other service, so it shows the platform runs our code even when the bot's secrets are broken. URL: `https://<project-ref>.supabase.co/functions/v1/health`.
+
+The bot is the [Supabase Edge Function](https://supabase.com/docs/guides/functions) `bot`: TypeScript (strict, run by Deno as is, no build step) on the Supabase Edge Runtime (Deno 2), with no web framework: a `fetch` handler (`export default { fetch }`) on web standard `Request`/`Response`. Public URL: `https://<project-ref>.supabase.co/functions/v1/bot/webhook/telegram`; requests without the matching `X-Telegram-Bot-Api-Secret-Token` header get 401. Paths in this file are relative to `supabase/` unless they start with `supabase/`.
 
 ## Layout
 
 ```
 supabase/
-├── config.jsonc            functions.bot: verify_jwt false, import_map ../deno.json
+├── config.jsonc            functions.bot and functions.health: verify_jwt false, import_map ../deno.json
 ├── functions/
 │   ├── .env                secrets of the local dev bot (gitignored)
 │   ├── .env.production.local  production secrets (gitignored)
 │   ├── .env.example        committed template
-│   └── bot/index.ts        the function: entry point only (composition root)
+│   ├── bot/index.ts        the bot function: entry point only (composition root)
+│   └── health/index.ts     liveness check, no imports
 ├── src/                    application code, reusable by future functions
 │   ├── env.ts
 │   ├── presentation/
@@ -25,13 +30,13 @@ supabase/
 The Deno config lives in the repo root, next to `supabase/`: `deno.json` (the only Deno config: imports (zod), lint, tasks check / sb:* / tunnel* / dev:start / dev:stop / register / register:prod), `deno.lock` and `.npmrc` (pins the public npm registry so the lock never points at a private one). Every `deno task` runs from the repo root.
 
 The function folder holds only its entry point. Supabase documents `functions/_shared/` for shared code and a `deno.json` per function; we deviate on purpose (the user's choice, so `functions/` holds only entry points):
-- Shared code lives in `src/`. The CLI walks static imports from the entrypoint and bundles any file inside the repo; this is not described in the Supabase docs. Checked with `supabase functions serve` (CLI 3.6.0, including hot reload of `src/` edits); a deploy with this layout has not been verified yet. If a deploy misses a `src/` file, the fallback is moving `src/` to `functions/_shared/` (paths only, no code changes).
-- One `deno.json` in the repo root, wired to the function by the documented `functions.bot.import_map: "../deno.json"` in `config.jsonc` (the path is relative to `supabase/`; without it deploy looks for `deno.json` next to the entrypoint). Deno finds the same file from every folder of the repo, so `src/`, `scripts/`, editors and tests resolve `zod` too. A new function gets the same `import_map` line. Checked with `supabase functions serve` (CLI 3.6.0); a deploy with the import map outside `supabase/` has not been verified yet: if it fails, the fallback is moving the three files back to `supabase/` with `import_map: "./deno.json"`.
+- Shared code lives in `src/`. The CLI walks static imports from the entrypoint and bundles any file inside the repo; this is not described in the Supabase docs. Checked with `supabase functions serve` (CLI 3.6.0, including hot reload of `src/` edits); `supabase functions deploy bot` with this layout works too (CLI 3.6.0, 2026-12-20). If a deploy ever misses a `src/` file, the fallback is moving `src/` to `functions/_shared/` (paths only, no code changes).
+- One `deno.json` in the repo root, wired to the function by the documented `functions.bot.import_map: "../deno.json"` in `config.jsonc` (the path is relative to `supabase/`; without it deploy looks for `deno.json` next to the entrypoint). Deno finds the same file from every folder of the repo, so `src/`, `scripts/`, editors and tests resolve `zod` too. A new function gets the same `import_map` line. Checked with `supabase functions serve` and `supabase functions deploy` (CLI 3.6.0, 2026-12-20). The deploy prints "Specifying import_map through flags is no longer supported" but still uses the root `deno.json`; if a later CLI drops `import_map`, the fallback is moving the three files back to `supabase/` with `import_map: "./deno.json"`.
 - Import only with static relative paths (no computed dynamic `import()`, the CLI would not find the file) and never import code from above `supabase/` (server-side bundling with `--use-api` rejects `..` outside the workdir).
 
 ## Develop, run, deploy
 
-Check before committing, from the repo root: `deno task check` (`deno check` of the entry point and the script, then `deno lint`). Editors must use the Deno language service, not the plain TypeScript one (which reports TS5097 on `.ts` imports and cannot resolve `zod`): in WebStorm enable Deno for the project, in VS Code the Deno extension; both pick up the root `deno.json`.
+Check before committing, from the repo root: `deno task check` (`deno check` of the function entry points and the scripts, then `deno lint`). Editors must use the Deno language service, not the plain TypeScript one (which reports TS5097 on `.ts` imports and cannot resolve `zod`): in WebStorm enable Deno for the project, in VS Code the Deno extension; both pick up the root `deno.json`.
 
 Secrets are listed in `functions/.env.example`: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` (generate once: `openssl rand -hex 32`), `WEATHER_API_KEY` (key from weatherapi.com). Local values (a separate dev bot) live in `functions/.env`, production values in `functions/.env.production.local`. Production secrets are uploaded from the repo root with `supabase secrets set --env-file supabase/functions/.env.production.local` and apply without a redeploy. Supabase does not return secret values, so that file is the source of truth.
 
@@ -41,7 +46,9 @@ Local run (Docker required), from the repo root: `deno task dev:start` (`scripts
 3. `deno task tunnel` and copy the `https://*.trycloudflare.com` address (new on every tunnel start, but it survives a stack restart). The tunnel exposes the whole local API gateway, not only functions: stop it when done.
 4. `WEBHOOK_URL=https://<tunnel>/functions/v1 deno task register` (again only after a new tunnel address).
 
-Once per machine, from the repo root: `supabase login` and `supabase link --project-ref qejucjaskyavxjbxvsfu`. Deploy (from the repo root): `supabase functions deploy bot`. A deploy does not change the URL, so it needs no re-registration.
+Once per machine, from the repo root: `supabase login` and `supabase link --project-ref qejucjaskyavxjbxvsfu`.
+
+Deploy, from the repo root: `supabase functions deploy bot` (or `health`; without a name every function in `config.jsonc` is deployed); there is no automatic deploy yet. A deploy does not change the URL, so it needs no re-registration. Rollback: check out the previous commit and deploy again. Every function must be listed in `config.jsonc` under `functions.<name>` with `verify_jwt` and `import_map: "../deno.json"`: Telegram and the health check send no Supabase JWT (the bot checks its own secret header), and a function missing there is not deployed by Supabase's GitHub integration. Functions use the default entrypoint `index.ts`, so `entrypoint` is not set. Secret names starting with `SUPABASE_` are reserved. Supabase recommends a few larger functions over one function per route, so bot routes stay inside `bot`; `health` is separate because it must not depend on the bot's code or secrets.
 
 Webhook and command menu: Telegram stores the webhook URL, its secret and the command menu on its side, so they are set once by `scripts/register.ts`, not by the function. From the repo root: `deno task register` (dev bot, `functions/.env`) or `deno task register:prod` (`functions/.env.production.local`), with `WEBHOOK_URL` set to the functions base URL (`https://<project-ref>.supabase.co/functions/v1` or the tunnel). Run it again only when the URL, the token or secret, or the command catalogue changes. The secret in the file must match the function's secret, or every update gets 401. The function has no startup hook and must never call `setWebhook` or `setMyCommands` itself: a worker boots on every cold start. This matches the official Supabase Telegram example, which registers the webhook manually.
 
@@ -61,7 +68,7 @@ When the bot needs the database, wrap the handler in `withSupabase({ auth: 'none
 
 The command catalogue (name, description, usage) lives only in `src/presentation/presenters/commands-presenter.ts`; a new command is an entry there plus a method (in its own use case module when it is a separate feature, e.g. `weatherUseCase.current` for `/weather <city>`), routed by name in presentation, which also splits off the command argument.
 
-Each presentation entry point is a plain handler `(req: Request) => Promise<Response>` exported under the file's name (`export async function webhook(req)`) together with its path constant; it uses only web standard `Request`/`Response`, so it can be tested by calling it with a `new Request(...)` without a port or network. Outside the Supabase runtime `EdgeRuntime` is absent, which is why the webhook guards it with `typeof EdgeRuntime !== 'undefined'`; its type is declared in `webhook.ts`, because the documented `jsr:@supabase/functions-js/edge-runtime.d.ts` does not expose its globals to `deno check` (Deno 2.9). A new entry point gets its own file in `src/presentation/` and one path check in `functions/bot/index.ts`; once there are several routes, revisit a router (Supabase suggests Hono for that). `src/env.ts` is the single source of configuration, not a layer.
+Each presentation entry point is a plain handler `(req: Request) => Promise<Response>` exported under the file's name (`export async function webhook(req)`) together with its path constant; it uses only web standard `Request`/`Response`, so it can be tested by calling it with a `new Request(...)` without a port or network. Outside the Supabase runtime `EdgeRuntime` is absent, which is why the webhook guards it with `typeof EdgeRuntime !== 'undefined'`; its type is declared in `webhook.ts`, because the documented `jsr:@supabase/functions-js/edge-runtime.d.ts` does not expose its globals to `deno check` (Deno 2.9). A new entry point gets its own file in `src/presentation/` and one path check in `functions/bot/index.ts`; once there are several routes, revisit a router. `src/env.ts` is the single source of configuration, not a layer.
 
 ## Rules
 

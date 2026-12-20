@@ -10,7 +10,7 @@ title Диаграмма развёртывания — Telegram Assistant Bot (
 
 Person(user, "Пользователь Telegram", "Пишет боту текстовые сообщения и команды /start, /weather, /convert, /joke, /dog")
 
-Person(developer, "Разработчик", "Один раз после переезда на новый адрес, смены секрета или меню запускает со своей машины WEBHOOK_URL=https://qejucjaskyavxjbxvsfu.supabase.co/functions/v1 deno task register:prod (из корня репозитория); секреты из supabase/functions/.env.production.local — того же файла, что загружен в supabase secrets")
+Person(developer, "Разработчик или мониторинг", "Проверяет qejucjaskyavxjbxvsfu.supabase.co/functions/v1/health. Один раз после переезда на новый адрес, смены секрета или меню запускает со своей машины WEBHOOK_URL=https://qejucjaskyavxjbxvsfu.supabase.co/functions/v1 deno task register:prod (из корня репозитория); секреты из supabase/functions/.env.production.local — того же файла, что загружен в supabase secrets")
 
 System_Ext(telegram_api, "Telegram Bot API", "Платформа Telegram, api.telegram.org; хранит адрес вебхука, секрет и меню команд")
 
@@ -28,11 +28,15 @@ Deployment_Node(supabase, "Supabase", "Облачная платформа, пр
             Container(bot, "Assistant Bot", "Supabase Edge Function, Deno, TypeScript", "Обработчик вебхука; отвечает 200 сразу, команду доделывает через EdgeRuntime.waitUntil")
         }
     }
+    Deployment_Node(edge_function_health, "Edge Function health", "Supabase Edge Functions, verify_jwt false и import_map deno.json в корне репозитория (config.jsonc), путь /functions/v1/health; секреты не читает") {
+        Container(health, "Health Check", "Supabase Edge Function, Deno, TypeScript", "Отвечает 200 и JSON status: ok")
+    }
 }
 
 Rel_D(user, telegram_api, "Отправляет сообщение боту", "Telegram-клиент, MTProto")
 Rel_R(telegram_api, bot, "Доставляет обновление", "HTTPS POST /functions/v1/bot/webhook/telegram, секрет в X-Telegram-Bot-Api-Secret-Token")
 Rel_D(developer, telegram_api, "Регистрирует вебхук и меню команд", "HTTPS/JSON: setWebhook, setMyCommands")
+Rel_D(developer, health, "Проверяет, что сервис жив", "HTTPS GET /functions/v1/health")
 Rel_L(bot, telegram_api, "Отправляет ответ", "HTTPS/JSON: sendMessage, sendPhoto")
 Rel_D(bot, weather_api, "Запрашивает текущую погоду по /weather", "HTTPS/JSON: GET /v1/current.json")
 Rel_D(bot, frankfurter, "Запрашивает курс между двумя валютами по /convert", "HTTPS/JSON: GET /v2/rate/{base}/{quote}")

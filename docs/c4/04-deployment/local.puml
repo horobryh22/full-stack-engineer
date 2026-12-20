@@ -28,6 +28,7 @@ Deployment_Node(dev_machine, "Машина разработчика", "macOS") {
     Deployment_Node(docker, "Docker", "Локальный стек Supabase без лишних контейнеров (db, kong, edge-runtime, studio с логами): запускает deno task dev:start (задача sb:start)") {
         Deployment_Node(edge_runtime, "Edge Runtime", "supabase functions serve за API-шлюзом стека на 127.0.0.1:54321 (/functions/v1 -> функция), Deno 2, перезагрузка при изменении файлов; секреты из supabase/functions/.env") {
             Container(bot, "Assistant Bot", "Supabase Edge Function, Deno, TypeScript", "Обработчик вебхука на /functions/v1/bot/webhook/telegram")
+            Container(health, "Health Check", "Supabase Edge Function, Deno, TypeScript", "http://127.0.0.1:54321/functions/v1/health: 200 и JSON status: ok")
         }
     }
 }

@@ -11,7 +11,7 @@ answers:
   - откуда бот берёт курс валют и что делать, если сервис курсов недоступен
   - по каким критериям приёмки проверяется доработка «конвертация валют»
 related: [lesson-1-telegram-bot/part-2-bot-commands/specs/02-weather.md, lesson-1-telegram-bot/README.md, docs/technical-specification.md]
-source_files: [lesson-1-telegram-bot/part-1-bot-basics/materials/code-examples/10-hono-layered-webhook-bot, lesson-1-telegram-bot/part-2-bot-commands/materials/code-examples/01-currency-exchange]
+source_files: [lesson-1-telegram-bot/part-2-bot-commands/materials/code-examples/01-currency-exchange]
 last_reviewed: 2026-11-11
 ---
 # ТЗ: Telegram-бот — команды и конвертация валют

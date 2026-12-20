@@ -6,19 +6,50 @@
     "rules": { "exclude": ["require-await"] }
   },
   "tasks": {
-    "check": "deno check supabase/functions/bot/index.ts supabase/scripts/register.ts supabase/scripts/dev.ts && deno lint supabase/functions supabase/src supabase/scripts",
-    "sb:start": "supabase start -x gotrue,realtime,storage-api,imgproxy,mailpit,postgrest,postgres-meta,supavisor",
-    "sb:stop": "supabase stop",
-    "sb:serve": "supabase functions serve",
-    "sb:serve:debug": "supabase functions serve --inspect-mode run",
-    "tunnel": "cloudflared tunnel --url http://127.0.0.1:54321",
-    "tunnel:stop": "pkill -INT -f scripts/dev.ts; pkill -INT -f 'cloudflared tunnel --url http://127.0.0.1:54321'; true",
-    "dev:start": "deno run --allow-run=deno --allow-net=dns.google supabase/scripts/dev.ts",
+    "check": {
+      "description": "Type-check the functions and scripts, then lint the code",
+      "command": "deno check supabase/functions/bot/index.ts supabase/functions/health/index.ts supabase/scripts/register.ts supabase/scripts/dev.ts && deno lint supabase/functions supabase/src supabase/scripts"
+    },
+    "sb:start": {
+      "description": "Start the local Supabase stack in Docker with only the containers the bot needs",
+      "command": "supabase start -x gotrue,realtime,storage-api,imgproxy,mailpit,postgrest,postgres-meta,supavisor"
+    },
+    "sb:stop": {
+      "description": "Stop the local Supabase stack",
+      "command": "supabase stop"
+    },
+    "sb:serve": {
+      "description": "Serve the functions locally with hot reload (secrets from supabase/functions/.env)",
+      "command": "supabase functions serve"
+    },
+    "sb:serve:debug": {
+      "description": "Serve the functions locally with the inspector attached",
+      "command": "supabase functions serve --inspect-mode run"
+    },
+    "tunnel": {
+      "description": "Open a Cloudflare quick tunnel to the local functions gateway on port 54321",
+      "command": "cloudflared tunnel --url http://127.0.0.1:54321"
+    },
+    "tunnel:stop": {
+      "description": "Stop dev:start and the Cloudflare tunnel",
+      "command": "pkill -INT -f scripts/dev.ts; pkill -INT -f 'cloudflared tunnel --url http://127.0.0.1:54321'; true"
+    },
+    "dev:start": {
+      "description": "One command for local development: stack, functions with hot reload, tunnel, then the dev bot webhook on the new tunnel address",
+      "command": "deno run --allow-run=deno --allow-net=dns.google supabase/scripts/dev.ts"
+    },
     "dev:stop": {
+      "description": "Stop the tunnel, functions and the local Supabase stack",
       "command": "supabase stop",
       "dependencies": ["tunnel:stop"]
     },
-    "register": "deno run --allow-net --allow-env --env-file=supabase/functions/.env supabase/scripts/register.ts",
-    "register:prod": "deno run --allow-net --allow-env --env-file=supabase/functions/.env.production.local supabase/scripts/register.ts"
+    "register": {
+      "description": "Register the dev bot webhook and command menu at WEBHOOK_URL (secrets from supabase/functions/.env)",
+      "command": "deno run --allow-net --allow-env --env-file=supabase/functions/.env supabase/scripts/register.ts"
+    },
+    "register:prod": {
+      "description": "Register the production bot webhook and command menu at WEBHOOK_URL (secrets from supabase/functions/.env.production.local)",
+      "command": "deno run --allow-net --allow-env --env-file=supabase/functions/.env.production.local supabase/scripts/register.ts"
+    }
   }
 }

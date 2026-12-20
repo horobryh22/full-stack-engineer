@@ -471,6 +471,11 @@
       "verify_jwt": false,
       // One import map for the function and the shared code in src/ (deploy looks next to the entrypoint otherwise).
       "import_map": "../deno.json"
+    },
+    "health": {
+      // Public liveness check: no Supabase JWT required.
+      "verify_jwt": false,
+      "import_map": "../deno.json"
     }
   },
 

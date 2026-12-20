@@ -61,6 +61,9 @@ deno task dev:start
 ```bash
 supabase secrets set --env-file supabase/functions/.env.production.local  # при смене секретов
 supabase functions deploy bot
+supabase functions deploy health
 ```
+
+Проверка, что сервис работает: `curl https://qejucjaskyavxjbxvsfu.supabase.co/functions/v1/health` отвечает `{"status":"ok"}`.
 
 Адрес функции при деплое не меняется, поэтому вебхук перерегистрировать не нужно. Регистрация нужна только при смене токена, секрета или меню команд: `WEBHOOK_URL=https://qejucjaskyavxjbxvsfu.supabase.co/functions/v1 deno task register:prod`. Откат — `supabase functions deploy bot` с предыдущего коммита.
