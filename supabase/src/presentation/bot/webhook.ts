@@ -1,11 +1,11 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
-import { messageLog } from '../adapters/message-log.ts';
-import { commandsUseCase } from '../application/commands-use-case.ts';
-import { currencyUseCase } from '../application/currency-use-case.ts';
-import { dogUseCase } from '../application/dog-use-case.ts';
-import { jokeUseCase } from '../application/joke-use-case.ts';
-import { weatherUseCase } from '../application/weather-use-case.ts';
-import { env } from '../env.ts';
+import { messageLog } from '../../adapters/message-log.ts';
+import { commandsUseCase } from '../../application/commands-use-case.ts';
+import { currencyUseCase } from '../../application/currency-use-case.ts';
+import { dogUseCase } from '../../application/dog-use-case.ts';
+import { jokeUseCase } from '../../application/joke-use-case.ts';
+import { weatherUseCase } from '../../application/weather-use-case.ts';
+import { env } from '../../env.ts';
 
 // Full path inside the function: Supabase passes the function name (`/bot`) as the first segment.
 export const WEBHOOK_PATH = '/bot/webhook/telegram';

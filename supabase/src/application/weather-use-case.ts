@@ -1,6 +1,6 @@
 import { telegram } from '../adapters/telegram.ts';
 import { weatherApi } from '../adapters/weather-api.ts';
-import { weatherPresenter } from '../presentation/presenters/weather-presenter.ts';
+import { weatherPresenter } from '../presentation/bot/presenters/weather-presenter.ts';
 
 export const weatherUseCase = {
   isValid({ city }: { city: string }) {

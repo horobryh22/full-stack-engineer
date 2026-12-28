@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { telegram } from '../src/adapters/telegram.ts';
 import { commandsUseCase } from '../src/application/commands-use-case.ts';
 import { env } from '../src/env.ts';
-import { WEBHOOK_PATH } from '../src/presentation/webhook.ts';
+import { WEBHOOK_PATH } from '../src/presentation/bot/webhook.ts';
 
 const functionsUrl = z
   .url({ protocol: /^https$/, error: 'expected the HTTPS base URL of the functions, e.g. https://<ref>.supabase.co/functions/v1' })

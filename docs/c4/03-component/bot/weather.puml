@@ -15,9 +15,9 @@ title Диаграмма компонентов — Assistant Bot: погода 
 System_Ext(telegram_in, "Telegram Bot API", "Доставляет обновления в вебхук")
 
 Container_Boundary(bot, "Assistant Bot — Supabase Edge Function, Deno, TypeScript") {
-    Boundary(presentation_layer, "Presentation — src/presentation/", "Module") {
-        Component(webhook_route, "Webhook Route", "TypeScript Module", "src/presentation/webhook.ts: проверяет секрет, разбирает Update, по команде /weather вызывает use case")
-        Component(weather_presenter, "Weather Presenter", "TypeScript Module", "src/presentation/presenters/weather-presenter.ts: текст ответа о погоде, подсказка без города, город не найден, ошибка сервиса; код погоды -> слова")
+    Boundary(presentation_layer, "Presentation — src/presentation/bot/", "Module") {
+        Component(webhook_route, "Webhook Route", "TypeScript Module", "src/presentation/bot/webhook.ts: проверяет секрет, разбирает Update, по команде /weather вызывает use case")
+        Component(weather_presenter, "Weather Presenter", "TypeScript Module", "src/presentation/bot/presenters/weather-presenter.ts: текст ответа о погоде, подсказка без города, город не найден, ошибка сервиса; код погоды -> слова")
     }
 
     Boundary(application_layer, "Application — src/application/", "Module") {

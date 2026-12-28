@@ -1,5 +1,5 @@
 import { telegram } from '../adapters/telegram.ts';
-import { commandsPresenter } from '../presentation/presenters/commands-presenter.ts';
+import { commandsPresenter } from '../presentation/bot/presenters/commands-presenter.ts';
 
 export const commandsUseCase = {
   register() {

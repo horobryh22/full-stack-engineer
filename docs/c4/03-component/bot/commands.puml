@@ -23,9 +23,9 @@ Container_Boundary(bot, "Assistant Bot — Supabase Edge Function, Deno, TypeScr
     Component(env_config, "Env Config", "TypeScript Module, zod", "src/env.ts: валидирует Deno.env; webhook.ts и register.ts — SECRET; telegram.ts — BOT_TOKEN; weather-api.ts — WEATHER_API_KEY")
     Component(composition_root, "Composition Root", "TypeScript Module", "functions/bot/index.ts: export default { fetch } без фреймворка; POST на WEBHOOK_PATH (/bot/webhook/telegram) передаёт в Webhook Route, иначе 404 или 405; при старте больше ничего не вызывает")
 
-    Boundary(presentation_layer, "Presentation — src/presentation/", "Module") {
-        Component(webhook_route, "Webhook Route", "TypeScript Module", "src/presentation/webhook.ts: проверяет секрет, разбирает Update, по /start и непонятному вводу вызывает use case")
-        Component(commands_presenter, "Commands Presenter", "TypeScript Module", "src/presentation/presenters/commands-presenter.ts: приветствие /start с примерами /convert, /weather, /joke и /dog; подсказка при непонятном вводе с /convert, /weather, /joke и /dog; каталог команд")
+    Boundary(presentation_layer, "Presentation — src/presentation/bot/", "Module") {
+        Component(webhook_route, "Webhook Route", "TypeScript Module", "src/presentation/bot/webhook.ts: проверяет секрет, разбирает Update, по /start и непонятному вводу вызывает use case")
+        Component(commands_presenter, "Commands Presenter", "TypeScript Module", "src/presentation/bot/presenters/commands-presenter.ts: приветствие /start с примерами /convert, /weather, /joke и /dog; подсказка при непонятном вводе с /convert, /weather, /joke и /dog; каталог команд")
     }
 
     Boundary(application_layer, "Application — src/application/", "Module") {

@@ -1,4 +1,4 @@
-import { webhook, WEBHOOK_PATH } from '../../src/presentation/webhook.ts';
+import { webhook, WEBHOOK_PATH } from '../../src/presentation/bot/webhook.ts';
 
 export default {
   fetch(req: Request) {
