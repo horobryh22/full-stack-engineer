@@ -10,7 +10,7 @@
 
 На любое другое сообщение бот предлагает выбрать команду.
 
-Код бота — в `supabase/`: точка входа Supabase Edge Function `supabase/functions/bot/`, код приложения `supabase/src/`, скрипты `supabase/scripts/`. Подробности об архитектуре и правилах — в `supabase/AGENTS.md`, C4-диаграммы — в `docs/c4/`.
+Код бота — в `supabase/`: точка входа Supabase Edge Function `supabase/functions/bot/`, функция админки `supabase/functions/admin-api/` (контракт: `docs/api/admin-api/`), код приложения `supabase/src/`, скрипты `supabase/scripts/`. Подробности об архитектуре и правилах — в `supabase/AGENTS.md`, C4-диаграммы — в `docs/c4/`.
 
 ## Диалог с ботом
 
@@ -62,7 +62,9 @@ deno task dev:start
 
 ```bash
 supabase secrets set --env-file supabase/functions/.env.production.local  # при смене секретов
+supabase db push  # при новой миграции, до деплоя функций
 supabase functions deploy bot
+supabase functions deploy admin-api
 supabase functions deploy health
 ```
 

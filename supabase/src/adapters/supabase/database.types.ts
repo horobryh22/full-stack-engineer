@@ -37,12 +37,26 @@ export type Database = {
 isOneToOne: false
       referencedRelation: "chats"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "messages_chat_id_fkey"
+      columns: ["chat_id"]
+isOneToOne: false
+      referencedRelation: "chats_with_last_message"
+      referencedColumns: ["id"]
     }
                   ]
                 }
           }
           Views: {
-            [_ in never]: never
+            "chats_with_last_message": {
+                  Row: {
+                    "first_name": string,"id": number,"last_message_id": number,"last_message_preview": string | null,"last_message_role": Database["public"]['Enums']["message_role"],"last_message_sent_at": string,"last_name": string | null,"username": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                }
           }
           Functions: {
             [_ in never]: never

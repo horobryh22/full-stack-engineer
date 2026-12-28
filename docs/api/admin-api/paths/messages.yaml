@@ -27,8 +27,8 @@ get:
       in: query
       required: false
       description: |
-        Номер страницы, начиная с 1. Если он больше `totalPages`, ответ - 200 с пустым
-        `items` и настоящими `totalItems` и `totalPages`.
+        Номер страницы, начиная с 1. Если он больше `totalPages`, ответ - 404.
+        Исключение: если сообщений нет, страница 1 - 200 с пустым `items`.
       schema:
         type: integer
         minimum: 1
@@ -70,5 +70,7 @@ get:
             totalPages: 3
     '400':
       $ref: ../components/responses/InvalidRequest.yaml
+    '404':
+      $ref: ../components/responses/PageNotFound.yaml
     '500':
       $ref: ../components/responses/InternalError.yaml

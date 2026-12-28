@@ -13,22 +13,29 @@ title Диаграмма компонентов — Admin API: история п
 Container(admin, "Admin", "Статическое веб-приложение, TypeScript", "Админка в браузере владельца бота")
 
 Container_Boundary(admin_api, "Admin API — Supabase Edge Function, Deno, TypeScript") {
-    Boundary(presentation_layer, "Presentation — src/presentation/", "Module") {
-        Component(admin_api_route, "Admin API Route", "TypeScript Module", "src/presentation/admin-api.ts: пути и методы, CORS, разбор chatId и page, JSON по контракту, ответы 400, 404, 405 и 500")
+    Component(composition_root, "Composition Root", "TypeScript Module", "functions/admin-api/index.ts: пути и методы, OPTIONS, ответы 404, 405 и 500")
+    Boundary(presentation_layer, "Presentation — src/presentation/admin-api/", "Module") {
+        Component(handlers, "Chats и Messages", "TypeScript Modules", "src/presentation/admin-api/chats.ts, messages.ts: обработчики GET /chats и GET /messages; разбор chatId и page, ответы 400 и 404")
+        Component(chat_history_json, "Chat History JSON", "TypeScript Module", "src/presentation/admin-api/chat-history-json.ts: строки базы -> JSON по контракту")
+        Component(json_response, "JSON Response", "TypeScript Module", "src/presentation/admin-api/json-response.ts: ответы и ошибки в JSON, заголовки CORS")
     }
     Boundary(application_layer, "Application — src/application/", "Module") {
         Component(chat_history_use_case, "Chat History Use Case", "TypeScript Module", "src/application/chat-history-use-case.ts: проверка параметров, страницы по 5, порядок внутри страницы от старых к новым")
     }
     Boundary(adapters_layer, "Adapters — src/adapters/", "Module") {
-        Component(supabase_adapter, "Supabase Adapter", "TypeScript Module", "src/adapters/supabase.ts: findChatsWithLastMessage, findMessages; ждёт базу не дольше 3 секунд на запрос")
+        Component(supabase_adapter, "Supabase Adapter", "TypeScript Modules", "src/adapters/supabase/: chats-table.ts (findWithLastMessage) и messages-table.ts (findPage); ждёт базу не дольше 3 секунд на запрос")
     }
 }
 
 ContainerDb(database, "Database", "Supabase Postgres", "Таблицы chats и messages, view chats_with_last_message")
 
-Rel_D(admin, admin_api_route, "Запрашивает диалоги и страницу сообщений", "HTTPS/JSON: GET /chats, GET /messages")
-Rel_D(admin_api_route, chat_history_use_case, "Вызывает chats, isValid и messages", "ESM import")
-Rel_D(chat_history_use_case, supabase_adapter, "Вызывает findChatsWithLastMessage и findMessages", "ESM import")
+Rel_D(admin, composition_root, "Запрашивает диалоги и страницу сообщений", "HTTPS/JSON: GET /chats, GET /messages")
+Rel_D(composition_root, handlers, "Вызывает chats или messages", "ESM import")
+Rel_D(composition_root, json_response, "Отвечает на OPTIONS и ошибки", "ESM import")
+Rel_R(handlers, json_response, "Собирает ответ", "ESM import")
+Rel_L(handlers, chat_history_json, "Переводит строки в JSON", "ESM import")
+Rel_D(handlers, chat_history_use_case, "Вызывает chats, isValid и messages", "ESM import")
+Rel_D(chat_history_use_case, supabase_adapter, "Вызывает chatsTable и messagesTable", "ESM import")
 Rel_D(supabase_adapter, database, "Читает диалоги и сообщения", "HTTPS/JSON: /rest/v1")
 
 legend right

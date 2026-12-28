@@ -1,0 +1,9 @@
+description: Такой страницы нет, номер больше `totalPages`.
+content:
+  application/json:
+    schema:
+      $ref: ../schemas/Error.yaml
+    example:
+      error:
+        code: not_found
+        message: Такой страницы нет

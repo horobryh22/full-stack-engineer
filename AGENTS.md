@@ -6,7 +6,7 @@ A repository for several applications. This file holds only what they share: the
 
 | Path | What it is | Rules |
 |---|---|---|
-| `supabase/` | Telegram assistant bot: the Supabase project with the Edge Functions `bot` (Telegram webhook) and `health` (liveness check), application code in `supabase/src/`, scripts in `supabase/scripts/` | `supabase/AGENTS.md` |
+| `supabase/` | Telegram assistant bot: the Supabase project with the Edge Functions `bot` (Telegram webhook), `admin-api` (read-only backend of the admin app) and `health` (liveness check), application code in `supabase/src/`, scripts in `supabase/scripts/` | `supabase/AGENTS.md` |
 
 A new application gets its own top-level folder with its own `AGENTS.md`, a row in this table, and its containers in `docs/c4/` (see the level 3 rules below). Diagram text and specs are in Russian.
 
@@ -22,7 +22,7 @@ A new application gets its own top-level folder with its own `AGENTS.md`, a row 
 docs/
 ├── specs/                  business specifications
 ├── api/                    HTTP API contracts, OpenAPI 3.1, one folder per API
-│   └── admin-api/          admin app <-> its backend (contract first, not implemented yet)
+│   └── admin-api/          admin app <-> its backend
 │       ├── openapi.yaml    entry point: general rules, servers, list of paths
 │       ├── paths/          one file per endpoint
 │       └── components/     schemas/ (one file per data type), responses/ (shared errors)
@@ -33,12 +33,15 @@ docs/
     ├── 01-context.puml
     ├── 02-container.puml
     ├── 03-component/
-    │   ├── weather.puml    one file per feature: route -> use case -> presenter + its adapters
-    │   ├── currency.puml
-    │   ├── joke.puml
-    │   ├── dog.puml
-    │   ├── commands.puml
-    │   └── message-log.puml
+    │   ├── bot/            one file per feature: route -> use case -> presenter + its adapters
+    │   │   ├── weather.puml
+    │   │   ├── currency.puml
+    │   │   ├── joke.puml
+    │   │   ├── dog.puml
+    │   │   ├── commands.puml
+    │   │   └── message-log.puml
+    │   └── admin-api/
+    │       └── chat-history.puml
     ├── 04-deployment/
     │   ├── local.puml      development machine: local Supabase stack + Cloudflare tunnel
     │   └── production.puml Supabase Edge Functions
@@ -55,7 +58,7 @@ The `in-arch-*` skills describe a generic `docs/architecture/` layout. In this r
 - A component description starts with its file path relative to `supabase/` (`src/presentation/webhook.ts:`, `functions/bot/index.ts:`).
 - Shared components (Webhook Route, Telegram Adapter) are repeated in every file that needs them, with the same alias, name and description wording. Local `!include` between diagrams is not used: every `.puml` must build on its own.
 - Use case -> presenter arrows go up (`Rel_U`), because the use case is the caller (see the temporary exception in `supabase/AGENTS.md`). Composition Root, Register Script and Env Config (outside the layers) are drawn once, in the diagram of the feature they take part in (`commands.puml`: Telegram calls the composition root, which takes `WEBHOOK_PATH` from the webhook route and forwards matching POST requests to it; the register script, drawn outside the container because it is not deployed, calls `register`).
-- When a second container gets component diagrams, level 3 moves to `03-component/<container-slug>/`. Do not create that level earlier.
+- Level 3 files live in `03-component/<container-slug>/`.
 
 ## Deployment view rules
 
