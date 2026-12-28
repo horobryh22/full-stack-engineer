@@ -27,7 +27,7 @@
 ## Настройка (один раз)
 
 1. Скопировать `supabase/functions/.env.example` в `supabase/functions/.env` и заполнить: токен dev-бота, `TELEGRAM_WEBHOOK_SECRET` (`openssl rand -hex 32`), ключ [WeatherAPI.com](https://www.weatherapi.com).
-2. Для деплоя: `supabase login` и `supabase link --project-ref qejucjaskyavxjbxvsfu`.
+2. Для деплоя: `supabase login` и `supabase link --project-ref rmqdjtbpgplxettvslbu`.
 
 ## Локальный запуск
 
@@ -65,6 +65,6 @@ supabase functions deploy bot
 supabase functions deploy health
 ```
 
-Проверка, что сервис работает: `curl https://qejucjaskyavxjbxvsfu.supabase.co/functions/v1/health` отвечает `{"status":"ok"}`.
+Проверка, что сервис работает: `curl https://rmqdjtbpgplxettvslbu.supabase.co/functions/v1/health` отвечает `{"status":"ok"}`.
 
-Адрес функции при деплое не меняется, поэтому вебхук перерегистрировать не нужно. Регистрация нужна только при смене токена, секрета или меню команд: `WEBHOOK_URL=https://qejucjaskyavxjbxvsfu.supabase.co/functions/v1 deno task register:prod`. Откат — `supabase functions deploy bot` с предыдущего коммита.
+Адрес функции при деплое не меняется, поэтому вебхук перерегистрировать не нужно. Регистрация нужна только при смене токена, секрета или меню команд: `WEBHOOK_URL=https://rmqdjtbpgplxettvslbu.supabase.co/functions/v1 deno task register:prod`. Откат — `supabase functions deploy bot` с предыдущего коммита.

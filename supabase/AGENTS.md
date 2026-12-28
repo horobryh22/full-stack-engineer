@@ -49,7 +49,7 @@ Local run (Docker required), from the repo root: `deno task dev:start` (`scripts
 
 Local database from scratch by `migrations/` (deletes all local data): `deno task sb:reset` (`supabase db reset`) recreates it on the running stack, use it after adding or editing a migration, since `sb:start` on an existing data volume does not apply new ones; `dev:stop` keeps the data. If the stack itself is broken and does not start, run `supabase stop --no-backup` (deletes the data volumes too), then `dev:start`. Never pass `--remote` to `sb:reset`: it would wipe the linked production database.
 
-Once per machine, from the repo root: `supabase login` and `supabase link --project-ref qejucjaskyavxjbxvsfu`.
+Once per machine, from the repo root: `supabase login` and `supabase link --project-ref rmqdjtbpgplxettvslbu`.
 
 Deploy, from the repo root: `supabase functions deploy bot` (or `health`; without a name every function in `config.jsonc` is deployed); there is no automatic deploy yet. A deploy does not change the URL, so it needs no re-registration. Rollback: check out the previous commit and deploy again. Every function must be listed in `config.jsonc` under `functions.<name>` with `verify_jwt` and `import_map: "../deno.json"`: Telegram and the health check send no Supabase JWT (the bot checks its own secret header), and a function missing there is not deployed by Supabase's GitHub integration. Functions use the default entrypoint `index.ts`, so `entrypoint` is not set. Secret names starting with `SUPABASE_` are reserved. Supabase recommends a few larger functions over one function per route, so bot routes stay inside `bot`; `health` is separate because it must not depend on the bot's code or secrets.
 
