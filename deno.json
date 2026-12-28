@@ -26,7 +26,7 @@
     },
     "sb:types": {
       "description": "Regenerate the database types from the local database; use it after sb:reset with a new or edited migration",
-      "command": "supabase gen types typescript --schema public > supabase/src/adapters/database.types.ts"
+      "command": "supabase gen types typescript --schema public > supabase/src/adapters/supabase/database.types.ts"
     },
     "sb:serve": {
       "description": "Serve the functions locally with hot reload (secrets from supabase/functions/.env)",

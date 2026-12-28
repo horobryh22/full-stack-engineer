@@ -1,5 +1,6 @@
-import type { Enums } from './database.types.ts';
-import { supabase } from './supabase.ts';
+import { chatsTable } from './supabase/chats-table.ts';
+import type { Enums } from './supabase/database.types.ts';
+import { messagesTable } from './supabase/messages-table.ts';
 
 // The part of a Telegram Message (https://core.telegram.org/bots/api#message) the log needs.
 type TelegramMessage = {
@@ -10,7 +11,7 @@ type TelegramMessage = {
 };
 
 const saveMessage = ({ message_id, date, chat }: TelegramMessage, text: string, role: Enums<'message_role'>) =>
-  supabase.saveMessage({
+  messagesTable.save({
     chat_id: chat.id,
     telegram_message_id: message_id,
     role,
@@ -23,7 +24,7 @@ export const messageLog = {
   async saveIncoming(message: TelegramMessage, text: string) {
     const { chat, from } = message;
     try {
-      await supabase.saveChat({
+      await chatsTable.save({
         id: chat.id,
         first_name: from?.first_name ?? '',
         last_name: from?.last_name ?? null,
