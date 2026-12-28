@@ -18,6 +18,10 @@
       "description": "Stop the local Supabase stack",
       "command": "supabase stop"
     },
+    "sb:reset": {
+      "description": "Recreate the local database from supabase/migrations on the running stack (deletes all local data); use it after adding or editing a migration",
+      "command": "supabase db reset"
+    },
     "sb:serve": {
       "description": "Serve the functions locally with hot reload (secrets from supabase/functions/.env)",
       "command": "supabase functions serve"

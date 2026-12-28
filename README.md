@@ -50,6 +50,7 @@ deno task dev:start
 | `deno task dev:start` | Полный локальный запуск: стек, функция, туннель, вебхук |
 | `deno task dev:stop` | Останавливает `dev:start` (или отдельно запущенный туннель) и стек |
 | `deno task sb:start` / `sb:stop` | Только стек Supabase: db, kong, edge-runtime и studio, без ненужных боту сервисов |
+| `deno task sb:reset` | Пересоздаёт локальную базу по миграциям на работающем стеке; запускать после новой или изменённой миграции. Локальные данные удаляются |
 | `deno task sb:serve` | Функции с hot reload, без туннеля и вебхука |
 | `deno task sb:serve:debug` | То же с отладчиком на порту 8083 (Chrome DevTools, WebStorm) |
 | `deno task tunnel` / `tunnel:stop` | Только туннель Cloudflare; адрес новый при каждом запуске |
