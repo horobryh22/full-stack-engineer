@@ -1,0 +1,7 @@
+type: integer
+format: int64
+minimum: -9007199254740991
+maximum: 9007199254740991
+description: Идентификатор чата в Telegram. Помещается в число JavaScript без потери точности.
+examples:
+  - 123456789

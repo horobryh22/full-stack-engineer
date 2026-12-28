@@ -1,0 +1,21 @@
+type: object
+required:
+  - id
+  - firstName
+  - lastName
+  - username
+properties:
+  id:
+    $ref: ./ChatId.yaml
+  firstName:
+    type: string
+    description: Имя в Telegram. Может быть пустой строкой, если Telegram его не прислал.
+  lastName:
+    type:
+      - string
+      - 'null'
+  username:
+    type:
+      - string
+      - 'null'
+    description: Без `@`, его добавляет админка.

@@ -21,7 +21,14 @@ A new application gets its own top-level folder with its own `AGENTS.md`, a row 
 ```
 docs/
 ├── specs/                  business specifications
-├── use-cases/user/         uc-*.puml, business-level scenarios
+├── api/                    HTTP API contracts, OpenAPI 3.1, one folder per API
+│   └── admin-api/          admin app <-> its backend (contract first, not implemented yet)
+│       ├── openapi.yaml    entry point: general rules, servers, list of paths
+│       ├── paths/          one file per endpoint
+│       └── components/     schemas/ (one file per data type), responses/ (shared errors)
+├── use-cases/              uc-*.puml, business-level scenarios, one folder per actor
+│   ├── user/               the bot's Telegram user
+│   └── owner/              the bot owner in the admin app
 └── c4/
     ├── 01-context.puml
     ├── 02-container.puml
@@ -59,4 +66,5 @@ The `in-arch-*` skills describe a generic `docs/architecture/` layout. In this r
 ## Keeping docs in sync
 
 - A change to an application's code updates its docs in the same change: its `AGENTS.md`, the specs, and the diagrams. For the bot: layers, modules, adapters or presenters in `supabase/src/`, the entry points in `supabase/functions/` or `supabase/scripts/register.ts` update the matching feature diagram; a new or removed function updates `02-container.puml` and both deployment files.
+- A change to an HTTP API updates its contract in `docs/api/` in the same change; check it with `npx @redocly/cli lint docs/api/<name>/openapi.yaml`.
 - Build a PNG of every changed `.puml` in Docker (`plantuml/plantuml:1.2024.7`, see `in-arch-c4-diagrams`), look at the PNG, then delete it. Do not commit PNG/SVG or `.before.puml` files.

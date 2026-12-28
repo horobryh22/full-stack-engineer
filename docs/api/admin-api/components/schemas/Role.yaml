@@ -1,0 +1,5 @@
+type: string
+enum:
+  - user
+  - assistant
+description: Автор сообщения. `user` - пользователь, `assistant` - бот.

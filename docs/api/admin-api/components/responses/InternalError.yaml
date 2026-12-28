@@ -1,0 +1,11 @@
+description: |
+  Данные получить не удалось: база недоступна, не ответила вовремя или произошла
+  непредвиденная ошибка. Подробности только в логе бэкенда, в ответ они не попадают.
+content:
+  application/json:
+    schema:
+      $ref: ../schemas/Error.yaml
+    example:
+      error:
+        code: internal_error
+        message: Не удалось получить данные

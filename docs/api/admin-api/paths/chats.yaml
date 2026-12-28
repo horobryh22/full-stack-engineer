@@ -1,0 +1,42 @@
+get:
+  operationId: listChats
+  tags:
+    - Журнал переписки
+  summary: Список диалогов
+  description: |
+    Все диалоги, в которых есть хотя бы одно сообщение. Сверху самые свежие, по времени
+    последнего сообщения (FR-1.1 - FR-1.3), при одинаковом времени - по `id`
+    этого сообщения. Пункт «Все диалоги» админка добавляет сама.
+    Без пагинации: в ТЗ её для диалогов нет.
+
+    Из базы читается только последнее сообщение каждого диалога, а не вся переписка (NFR-2).
+  responses:
+    '200':
+      description: Список диалогов. Если журнал пуст, `items` - пустой массив.
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas/ChatList.yaml
+          example:
+            items:
+              - id: 123456789
+                firstName: Анна
+                lastName: null
+                username: anna
+                lastMessage:
+                  role: assistant
+                  textPreview: |-
+                    🌤 Minsk, Belarus (2026-12-28 14:30)
+                    Пасмурно, 3°C (ощущается как -0.4°C)
+                    Ветер 14.4 км/ч, влажность 
+                  sentAt: '2026-12-28T11:30:02Z'
+              - id: 987654321
+                firstName: Иван
+                lastName: Петров
+                username: null
+                lastMessage:
+                  role: user
+                  textPreview: /joke
+                  sentAt: '2026-12-27T09:15:00Z'
+    '500':
+      $ref: ../components/responses/InternalError.yaml

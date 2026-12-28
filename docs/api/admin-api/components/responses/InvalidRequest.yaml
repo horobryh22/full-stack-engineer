@@ -1,0 +1,9 @@
+description: Некорректный параметр (`page=0`, `page=abc`, `chatId=abc`, пустой `chatId=`). База не запрашивается.
+content:
+  application/json:
+    schema:
+      $ref: ../schemas/Error.yaml
+    example:
+      error:
+        code: invalid_request
+        message: 'page: ожидается целое число от 1'
