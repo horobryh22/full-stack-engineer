@@ -7,8 +7,8 @@
   },
   "tasks": {
     "check": {
-      "description": "Type-check the functions and scripts, then lint the code",
-      "command": "deno check supabase/functions/bot/index.ts supabase/functions/health/index.ts supabase/scripts/register.ts supabase/scripts/dev.ts && deno lint supabase/functions supabase/src supabase/scripts"
+      "description": "Type-check and lint all code in supabase/, new files included",
+      "command": "deno check supabase && deno lint supabase"
     },
     "sb:start": {
       "description": "Start the local Supabase stack in Docker with only the containers the bot needs",

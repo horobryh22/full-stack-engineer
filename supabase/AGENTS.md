@@ -37,7 +37,7 @@ The function folder holds only its entry point. Supabase documents `functions/_s
 
 ## Develop, run, deploy
 
-Check before committing, from the repo root: `deno task check` (`deno check` of the function entry points and the scripts, then `deno lint`). Editors must use the Deno language service, not the plain TypeScript one (which reports TS5097 on `.ts` imports and cannot resolve `zod`): in WebStorm enable Deno for the project, in VS Code the Deno extension; both pick up the root `deno.json`.
+After every code change and before committing, run `deno task check` from the repo root (`deno check`, then `deno lint`, both over the whole `supabase/` folder, so new functions and modules are covered without editing the task). Editors must use the Deno language service, not the plain TypeScript one (which reports TS5097 on `.ts` imports and cannot resolve `zod`): in WebStorm enable Deno for the project, in VS Code the Deno extension; both pick up the root `deno.json`.
 
 Secrets are listed in `functions/.env.example`: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` (generate once: `openssl rand -hex 32`), `WEATHER_API_KEY` (key from weatherapi.com). Local values (a separate dev bot) live in `functions/.env`, production values in `functions/.env.production.local`. Production secrets are uploaded from the repo root with `supabase secrets set --env-file supabase/functions/.env.production.local` and apply without a redeploy. Supabase does not return secret values, so that file is the source of truth.
 
