@@ -38,7 +38,7 @@ entity "messages" as messages #F3E5F5 {
     --
     * chat_id : bigint <<FK chats>>
     * telegram_message_id : bigint
-    * role : text <<check: user, assistant>>
+    * role : message_role <<enum: user, assistant>>
     * text : text
     * sent_at : timestamptz
     --

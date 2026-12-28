@@ -7,11 +7,13 @@ create table public.chats (
   username text
 );
 
+create type public.message_role as enum ('user', 'assistant');
+
 create table public.messages (
   id bigint generated always as identity primary key,
   chat_id bigint not null references public.chats (id),
   telegram_message_id bigint not null,
-  role text not null check (role in ('user', 'assistant')),
+  role public.message_role not null,
   text text not null,
   sent_at timestamptz not null,
   -- Telegram may deliver the same message twice; its message ids are unique only within a chat
