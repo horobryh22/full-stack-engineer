@@ -16,17 +16,17 @@ System_Ext(telegram_in, "Telegram Bot API", "Доставляет обновле
 
 Container_Boundary(bot, "Assistant Bot — Supabase Edge Function, Deno, TypeScript") {
     Boundary(presentation_layer, "Presentation — src/presentation/", "Module") {
-        Component(webhook_route, "Webhook Route", "TypeScript Module", "src/presentation/webhook.ts: проверяет секрет, разбирает Update, текстовое сообщение запоминает до вызова use case команды; сообщение без текста не запоминает")
+        Component(webhook_route, "Webhook Route", "TypeScript Module", "src/presentation/webhook.ts: проверяет секрет, разбирает Update, текстовое сообщение запоминает до вызова use case; сообщение без текста не запоминает")
     }
 
     Boundary(application_layer, "Application — src/application/", "Module") {
-        Component(message_log_use_case, "Message Log Use Case", "TypeScript Module", "src/application/message-log/message-log-use-case.ts: запоминает сообщение пользователя; отправляет ответ бота и запоминает его; ошибку записи пишет в лог, на ответ она не влияет")
-        Component(feature_use_cases, "Use case команд", "TypeScript Modules", "src/application/: commands, currency, weather, joke, dog; решают, что ответить")
+        Component(feature_use_cases, "Use case команд", "TypeScript Modules", "src/application/: commands, currency, weather, joke, dog; решают, что ответить, о журнале не знают")
     }
 
     Boundary(adapters_layer, "Adapters — src/adapters/", "Module") {
+        Component(message_log_adapter, "Message Log Adapter", "TypeScript Module", "src/adapters/message-log.ts: saveIncoming, saveReply; сообщение Telegram -> строки таблиц; ошибку записи пишет в лог, на ответ она не влияет")
+        Component(telegram_adapter, "Telegram Adapter", "TypeScript Module", "src/adapters/telegram.ts: sendMessage, sendPhoto; отправленный ответ запоминает")
         Component(supabase_adapter, "Supabase Adapter", "TypeScript Module", "src/adapters/supabase.ts: saveChat, saveMessage; повторную доставку пропускает; ждёт базу не дольше 3 секунд на запрос")
-        Component(telegram_adapter, "Telegram Adapter", "TypeScript Module", "src/adapters/telegram.ts: sendMessage, sendPhoto; возвращают номер и время отправленного сообщения")
     }
 }
 
@@ -34,16 +34,13 @@ ContainerDb(database, "Database", "Supabase Postgres", "Таблицы chats и 
 System_Ext(telegram_out, "Telegram Bot API", "Принимает ответы бота")
 
 Rel_D(telegram_in, webhook_route, "Доставляет Update", "HTTPS POST /functions/v1/bot/webhook/telegram, JSON")
-Rel_D(webhook_route, message_log_use_case, "1. Вызывает saveIncoming", "ESM import")
+Rel_D(webhook_route, message_log_adapter, "1. Вызывает saveIncoming", "ESM import")
 Rel_D(webhook_route, feature_use_cases, "2. Вызывает use case команды", "ESM import")
-Rel_L(feature_use_cases, message_log_use_case, "Вызывает sendMessage или sendPhoto", "ESM import")
-Rel_D(message_log_use_case, supabase_adapter, "Вызывает saveChat и saveMessage", "ESM import")
-Rel_D(message_log_use_case, telegram_adapter, "Вызывает sendMessage и sendPhoto", "ESM import")
+Rel_D(feature_use_cases, telegram_adapter, "Отправляет ответ", "ESM import")
+Rel_L(telegram_adapter, message_log_adapter, "Вызывает saveReply после отправки", "ESM import")
+Rel_D(message_log_adapter, supabase_adapter, "Вызывает saveChat и saveMessage", "ESM import")
 Rel_D(supabase_adapter, database, "Пишет диалог и сообщения", "HTTPS/JSON: /rest/v1")
 Rel_D(telegram_adapter, telegram_out, "Вызывает sendMessage и sendPhoto", "HTTPS/JSON")
-
-Lay_R(supabase_adapter, telegram_adapter)
-Lay_R(database, telegram_out)
 
 legend right
   <color:#000000><b>Легенда</b></color>

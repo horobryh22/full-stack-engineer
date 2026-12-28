@@ -13,4 +13,8 @@ export const commandsUseCase = {
   unknown({ chatId }: { chatId: number }) {
     return telegram.sendMessage(chatId, commandsPresenter.unknown());
   },
+
+  withoutText({ chatId }: { chatId: number }) {
+    return telegram.sendMessage(chatId, commandsPresenter.unknown(), { log: false });
+  },
 };

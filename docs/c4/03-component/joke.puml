@@ -22,12 +22,11 @@ Container_Boundary(bot, "Assistant Bot — Supabase Edge Function, Deno, TypeScr
 
     Boundary(application_layer, "Application — src/application/", "Module") {
         Component(joke_use_case, "Joke Use Case", "TypeScript Module", "src/application/joke-use-case.ts: проверяет ввод (категория — одно слово), запрашивает шутку из любой или указанной категории, отправляет ответ")
-        Component(message_log_use_case, "Message Log Use Case", "TypeScript Module", "src/application/message-log/message-log-use-case.ts: запоминает сообщение пользователя; отправляет ответ бота и запоминает его (запись в базу — в message-log.puml)")
     }
 
     Boundary(adapters_layer, "Adapters — src/adapters/", "Module") {
         Component(joke_api_adapter, "JokeAPI Adapter", "TypeScript Module", "src/adapters/joke-api.ts: getJoke в безопасном режиме; вид шутки single/twopart -> нейтральное значение; null, если для категории нет шуток")
-        Component(telegram_adapter, "Telegram Adapter", "TypeScript Module", "src/adapters/telegram.ts: sendMessage")
+        Component(telegram_adapter, "Telegram Adapter", "TypeScript Module", "src/adapters/telegram.ts: sendMessage; отправленный ответ запоминает (message-log.puml)")
     }
 }
 
@@ -38,8 +37,7 @@ Rel_D(telegram_in, webhook_route, "Доставляет Update", "HTTPS POST /fu
 Rel_D(webhook_route, joke_use_case, "Вызывает random для /joke", "ESM import")
 Rel_U(joke_use_case, joke_presenter, "Берёт текст ответа", "ESM import")
 Rel_D(joke_use_case, joke_api_adapter, "Вызывает getJoke", "ESM import")
-Rel_R(joke_use_case, message_log_use_case, "Отправляет ответ через sendMessage", "ESM import")
-Rel_D(message_log_use_case, telegram_adapter, "Вызывает sendMessage", "ESM import")
+Rel_D(joke_use_case, telegram_adapter, "Отправляет ответ через sendMessage", "ESM import")
 Rel_D(joke_api_adapter, joke_api, "Запрашивает случайную шутку", "HTTPS/JSON: GET /joke/{категория}?safe-mode")
 Rel_D(telegram_adapter, telegram_out, "Вызывает sendMessage", "HTTPS/JSON")
 

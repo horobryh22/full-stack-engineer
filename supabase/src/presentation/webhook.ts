@@ -1,4 +1,5 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
+import { messageLog } from '../adapters/message-log.ts';
 import { commandsUseCase } from '../application/commands-use-case.ts';
 import { currencyUseCase } from '../application/currency-use-case.ts';
 import { dogUseCase } from '../application/dog-use-case.ts';
@@ -19,12 +20,23 @@ const COMMAND_PATTERN = /^\/(\w+)(?:@\w+)?(?:\s+(.*))?$/s;
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void };
 
 // The part of a Telegram Message (https://core.telegram.org/bots/api#message) the bot reads.
-type Message = { chat: { id: number }; from?: { first_name?: string }; text?: string };
+type Message = {
+  message_id: number;
+  date: number;
+  chat: { id: number };
+  from?: { first_name: string; last_name?: string; username?: string };
+  text?: string;
+};
 
-async function route({ chat, from, text = '' }: Message) {
+async function route(message: Message) {
+  const { chat, from, text } = message;
+  const chatId = chat.id;
+  if (!text) return commandsUseCase.withoutText({ chatId });
+
+  await messageLog.saveIncoming(message, text);
+
   const [, name = '', args = ''] = text.trim().match(COMMAND_PATTERN) ?? [];
   const words = args.split(/\s+/).filter(Boolean);
-  const chatId = chat.id;
 
   switch (name.toLowerCase()) {
     case 'start':
