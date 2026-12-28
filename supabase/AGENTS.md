@@ -22,6 +22,7 @@ supabase/
 │   ├── presentation/
 │   ├── application/
 │   └── adapters/
+├── migrations/             database schema, one SQL file per change (diagram: docs/c4/er-diagram.puml)
 └── scripts/               not deployed
     ├── register.ts         one-off webhook and menu registration
     └── dev.ts              local run in one command (deno task dev:start)

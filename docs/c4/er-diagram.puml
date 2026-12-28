@@ -1,0 +1,85 @@
+@startuml ER_Diagram
+title ER-диаграмма — Telegram-бот: журнал переписки
+
+skinparam linetype ortho
+skinparam classFontSize 12
+
+entity "chats" as chats #E8F5E9 {
+    * **id** : bigint <<PK>>
+    --
+    * first_name : text
+    last_name : text
+    username : text
+}
+
+note right of chats
+    **Диалог — личная переписка**
+    **одного человека с ботом.**
+    Строка создаётся при первом текстовом
+    сообщении человека.
+
+    **id** — chat id из Telegram, свой
+    номер не заводим.
+
+    **first_name, last_name, username** —
+    как человек подписан в Telegram.
+    Фамилии и username может не быть.
+    Обновляются с каждым его сообщением,
+    прежние имена не хранятся.
+
+    Последнее сообщение и его время здесь
+    не хранятся: админка берёт их
+    из **messages**.
+    Групповые чаты не учитываются.
+end note
+
+entity "messages" as messages #F3E5F5 {
+    * **id** : bigint <<PK, identity>>
+    --
+    * chat_id : bigint <<FK chats>>
+    * telegram_message_id : bigint
+    * role : text <<check: user, assistant>>
+    * text : text
+    * sent_at : timestamptz
+    --
+    unique (chat_id, telegram_message_id)
+}
+
+note right of messages
+    **Сообщение — одна реплика диалога:**
+    **человека или бота.**
+    Сообщение человека пишется до ответа
+    на него, ответ бота — после успешной
+    отправки. Неотправленный ответ
+    не пишется.
+
+    **telegram_message_id** — номер
+    сообщения в Telegram, уникален только
+    внутри чата. Пара с **chat_id** не даёт
+    записать повторную доставку дважды.
+
+    **role** — автор, как в API языковых
+    моделей:
+    user — человек, assistant — бот.
+
+    **text** — текст как есть. Фото от бота:
+    [фото] <адрес картинки>.
+    Стикеры, фото и голосовые человека
+    и правки сообщений не пишутся.
+
+    **sent_at** — время отправки
+    по данным Telegram, с точностью
+    до секунды. При равном времени
+    порядок задаёт **id**.
+end note
+
+' === Связи ===
+
+chats ||--o{ messages : "содержит"
+
+legend right
+    | Цвет | Домен |
+    |<#E8F5E9>| Собеседники |
+    |<#F3E5F5>| Переписка |
+end legend
+@enduml

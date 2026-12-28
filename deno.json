@@ -12,7 +12,7 @@
     },
     "sb:start": {
       "description": "Start the local Supabase stack in Docker with only the containers the bot needs",
-      "command": "supabase start -x gotrue,realtime,storage-api,imgproxy,mailpit,postgrest,postgres-meta,supavisor"
+      "command": "supabase start -x gotrue,realtime,storage-api,imgproxy,mailpit,supavisor"
     },
     "sb:stop": {
       "description": "Stop the local Supabase stack",

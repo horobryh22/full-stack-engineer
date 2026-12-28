@@ -31,9 +31,10 @@ docs/
     │   ├── joke.puml
     │   ├── dog.puml
     │   └── commands.puml
-    └── 04-deployment/
-        ├── local.puml      development machine: local Supabase stack + Cloudflare tunnel
-        └── production.puml Supabase Edge Functions
+    ├── 04-deployment/
+    │   ├── local.puml      development machine: local Supabase stack + Cloudflare tunnel
+    │   └── production.puml Supabase Edge Functions
+    └── er-diagram.puml     database tables, a supplementary view, not a level (`in-arch-er-diagram`); created with the first diagram
 ```
 
 The `in-arch-*` skills describe a generic `docs/architecture/` layout. In this repo the layout above wins: use `docs/c4/` wherever a skill says `docs/architecture/`, `01-context.puml` for `c4-1-context.puml`, and so on. Only levels are numbered; files inside a level folder have plain kebab-case names.
