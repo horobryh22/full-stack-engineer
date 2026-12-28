@@ -25,10 +25,13 @@ Deployment_Node(cf_edge, "Cloudflare Edge", "Cloudflare Quick Tunnel, публи
 Deployment_Node(dev_machine, "Машина разработчика", "macOS") {
     Deployment_Node(cloudflared, "cloudflared", "Cloudflare Tunnel client, cloudflared tunnel --url http://127.0.0.1:54321; запускает deno task dev:start (задача tunnel)")
     Deployment_Node(register, "deno task register", "Запускает deno task dev:start, когда адрес туннеля появился в DNS (проверка через dns.google): WEBHOOK_URL=<туннель>/functions/v1, секреты из supabase/functions/.env")
-    Deployment_Node(docker, "Docker", "Локальный стек Supabase без лишних контейнеров (db, kong, edge-runtime, studio с логами): запускает deno task dev:start (задача sb:start)") {
+    Deployment_Node(docker, "Docker", "Локальный стек Supabase без лишних контейнеров (db, rest, kong, edge-runtime, studio с логами): запускает deno task dev:start (задача sb:start)") {
         Deployment_Node(edge_runtime, "Edge Runtime", "supabase functions serve за API-шлюзом стека на 127.0.0.1:54321 (/functions/v1 -> функция), Deno 2, перезагрузка при изменении файлов; секреты из supabase/functions/.env") {
             Container(bot, "Assistant Bot", "Supabase Edge Function, Deno, TypeScript", "Обработчик вебхука на /functions/v1/bot/webhook/telegram")
             Container(health, "Health Check", "Supabase Edge Function, Deno, TypeScript", "http://127.0.0.1:54321/functions/v1/health: 200 и JSON status: ok")
+        }
+        Deployment_Node(postgres, "Postgres", "Контейнер db, порт 54322; функции ходят через API-шлюз и PostgREST (контейнер rest); миграции применяет deno task sb:reset") {
+            ContainerDb(database, "Database", "Supabase Postgres", "Журнал переписки: chats и messages")
         }
     }
 }
@@ -39,6 +42,7 @@ Rel_D(cf_edge, cloudflared, "Передаёт запрос в туннель", "
 Rel_D(cloudflared, bot, "Проксирует запрос", "HTTP 127.0.0.1:54321")
 Rel_U(register, telegram_api, "Регистрирует вебхук на адрес туннеля и меню команд", "HTTPS/JSON: setWebhook, setMyCommands")
 Rel_L(bot, telegram_api, "Отправляет ответ", "HTTPS/JSON: sendMessage, sendPhoto")
+Rel_D(bot, database, "Запоминает сообщения и ответы", "HTTP/JSON: /rest/v1 через API-шлюз")
 Rel_D(bot, weather_api, "Запрашивает текущую погоду по /weather", "HTTPS/JSON: GET /v1/current.json")
 Rel_D(bot, frankfurter, "Запрашивает курс между двумя валютами по /convert", "HTTPS/JSON: GET /v2/rate/{base}/{quote}")
 Rel_D(bot, joke_api, "Запрашивает случайную шутку по /joke", "HTTPS/JSON: GET /joke/{категория}?safe-mode")
@@ -47,7 +51,7 @@ Rel_D(bot, dog_api, "Запрашивает случайное фото соба
 legend right
   <color:#000000><b>Легенда</b></color>
   |<#08427B><color:#FFFFFF> Пользователь </color>|
-  |<#438DD5><color:#FFFFFF> Контейнер (наш) </color>|
+  |<#438DD5><color:#FFFFFF> Контейнер или база данных (наши) </color>|
   |<#999999><color:#FFFFFF> Внешняя система </color>|
   |<#FFFFFF><color:#444444> ▭  Узел инфраструктуры (машина, процесс, сервис) </color>|
   |<#FFFFFF><color:#444444> ───▶  Запрос: от инициатора к получателю </color>|

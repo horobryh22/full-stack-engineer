@@ -29,7 +29,8 @@ Container_Boundary(bot, "Assistant Bot — Supabase Edge Function, Deno, TypeScr
     }
 
     Boundary(application_layer, "Application — src/application/", "Module") {
-        Component(commands_use_case, "Commands Use Case", "TypeScript Module", "src/application/commands-use-case.ts: отправляет приветствие и подсказку; публикует каталог команд в Telegram")
+        Component(commands_use_case, "Commands Use Case", "TypeScript Module", "src/application/commands-use-case.ts: отправляет приветствие и подсказку; подсказку на сообщение без текста шлёт мимо журнала; публикует каталог команд в Telegram")
+        Component(message_log_use_case, "Message Log Use Case", "TypeScript Module", "src/application/message-log/message-log-use-case.ts: запоминает сообщение пользователя; отправляет ответ бота и запоминает его (запись в базу — в message-log.puml)")
     }
 
     Boundary(adapters_layer, "Adapters — src/adapters/", "Module") {
@@ -40,14 +41,16 @@ Container_Boundary(bot, "Assistant Bot — Supabase Edge Function, Deno, TypeScr
 System_Ext(telegram_out, "Telegram Bot API", "Принимает ответы бота")
 
 Rel_D(telegram_in, composition_root, "Доставляет Update", "HTTPS POST /functions/v1/bot/webhook/telegram, JSON")
-Rel_D(webhook_route, commands_use_case, "Вызывает start или unknown", "ESM import")
+Rel_D(webhook_route, commands_use_case, "Вызывает start, unknown или withoutText", "ESM import")
 Rel_D(developer, register_script, "Запускает с WEBHOOK_URL", "deno task register")
 Rel_D(composition_root, webhook_route, "Передаёт POST /bot/webhook/telegram", "ESM import")
 Rel_L(register_script, env_config, "Читает TELEGRAM_WEBHOOK_SECRET", "ESM import")
 Rel_D(register_script, commands_use_case, "Вызывает register", "ESM import")
 Rel_D(register_script, telegram_adapter, "Вызывает setWebhook", "ESM import")
 Rel_U(commands_use_case, commands_presenter, "Берёт текст ответа и каталог команд", "ESM import")
-Rel_D(commands_use_case, telegram_adapter, "Вызывает sendMessage и setMyCommands", "ESM import")
+Rel_R(commands_use_case, message_log_use_case, "Отправляет ответ через sendMessage", "ESM import")
+Rel_D(commands_use_case, telegram_adapter, "Вызывает setMyCommands; sendMessage — на сообщение без текста", "ESM import")
+Rel_D(message_log_use_case, telegram_adapter, "Вызывает sendMessage", "ESM import")
 Rel_D(telegram_adapter, telegram_out, "Вызывает setWebhook, setMyCommands и sendMessage", "HTTPS/JSON")
 
 Lay_R(webhook_route, commands_presenter)

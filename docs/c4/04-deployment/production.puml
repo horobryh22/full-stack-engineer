@@ -24,12 +24,15 @@ System_Ext(dog_api, "Dog CEO API", "dog.ceo/api; без ключа")
 
 Deployment_Node(supabase, "Supabase", "Облачная платформа, проект full-stack-engineer (ref rmqdjtbpgplxettvslbu, регион проекта eu-west-1: база и секреты); публичный HTTPS-адрес https://rmqdjtbpgplxettvslbu.supabase.co, TLS терминирует платформа") {
     Deployment_Node(edge_function, "Edge Function bot", "Supabase Edge Functions, verify_jwt false и import_map deno.json в корне репозитория (config.jsonc), путь /functions/v1/bot; исполняется в ближайшем к вызывающему регионе (по умолчанию)") {
-        Deployment_Node(edge_runtime, "Edge Runtime", "Изолят Deno, поднимается на запрос и засыпает в простое; секреты из supabase secrets (загружены из supabase/functions/.env.production.local): TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, WEATHER_API_KEY") {
+        Deployment_Node(edge_runtime, "Edge Runtime", "Изолят Deno, поднимается на запрос и засыпает в простое; секреты из supabase secrets (загружены из supabase/functions/.env.production.local): TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET, WEATHER_API_KEY; адрес и ключ базы (SUPABASE_*) задаёт платформа") {
             Container(bot, "Assistant Bot", "Supabase Edge Function, Deno, TypeScript", "Обработчик вебхука; отвечает 200 сразу, команду доделывает через EdgeRuntime.waitUntil")
         }
     }
     Deployment_Node(edge_function_health, "Edge Function health", "Supabase Edge Functions, verify_jwt false и import_map deno.json в корне репозитория (config.jsonc), путь /functions/v1/health; секреты не читает") {
         Container(health, "Health Check", "Supabase Edge Function, Deno, TypeScript", "Отвечает 200 и JSON status: ok")
+    }
+    Deployment_Node(postgres, "Postgres", "База проекта, регион eu-west-1; функции ходят через Data API (PostgREST)") {
+        ContainerDb(database, "Database", "Supabase Postgres", "Журнал переписки: chats и messages")
     }
 }
 
@@ -37,7 +40,8 @@ Rel_D(user, telegram_api, "Отправляет сообщение боту", "T
 Rel_R(telegram_api, bot, "Доставляет обновление", "HTTPS POST /functions/v1/bot/webhook/telegram, секрет в X-Telegram-Bot-Api-Secret-Token")
 Rel_D(developer, telegram_api, "Регистрирует вебхук и меню команд", "HTTPS/JSON: setWebhook, setMyCommands")
 Rel_D(developer, health, "Проверяет, что сервис жив", "HTTPS GET /functions/v1/health")
-Rel_L(bot, telegram_api, "Отправляет ответ", "HTTPS/JSON: sendMessage, sendPhoto")
+Rel_U(bot, telegram_api, "Отправляет ответ", "HTTPS/JSON: sendMessage, sendPhoto")
+Rel_D(bot, database, "Запоминает сообщения и ответы", "HTTPS/JSON: /rest/v1")
 Rel_D(bot, weather_api, "Запрашивает текущую погоду по /weather", "HTTPS/JSON: GET /v1/current.json")
 Rel_D(bot, frankfurter, "Запрашивает курс между двумя валютами по /convert", "HTTPS/JSON: GET /v2/rate/{base}/{quote}")
 Rel_D(bot, joke_api, "Запрашивает случайную шутку по /joke", "HTTPS/JSON: GET /joke/{категория}?safe-mode")
@@ -46,7 +50,7 @@ Rel_D(bot, dog_api, "Запрашивает случайное фото соба
 legend right
   <color:#000000><b>Легенда</b></color>
   |<#08427B><color:#FFFFFF> Человек </color>|
-  |<#438DD5><color:#FFFFFF> Контейнер (наш) </color>|
+  |<#438DD5><color:#FFFFFF> Контейнер или база данных (наши) </color>|
   |<#999999><color:#FFFFFF> Внешняя система </color>|
   |<#FFFFFF><color:#444444> ▭  Узел инфраструктуры (платформа, функция, рантайм) </color>|
   |<#FFFFFF><color:#444444> ───▶  Запрос: от инициатора к получателю </color>|

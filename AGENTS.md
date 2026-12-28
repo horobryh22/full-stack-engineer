@@ -30,7 +30,8 @@ docs/
     │   ├── currency.puml
     │   ├── joke.puml
     │   ├── dog.puml
-    │   └── commands.puml
+    │   ├── commands.puml
+    │   └── message-log.puml
     ├── 04-deployment/
     │   ├── local.puml      development machine: local Supabase stack + Cloudflare tunnel
     │   └── production.puml Supabase Edge Functions

@@ -22,6 +22,7 @@ Container_Boundary(bot, "Assistant Bot — Supabase Edge Function, Deno, TypeScr
 
     Boundary(application_layer, "Application — src/application/", "Module") {
         Component(currency_use_case, "Currency Use Case", "TypeScript Module", "src/application/currency-use-case.ts: проверяет ввод, запрашивает курс, считает сумму, отправляет ответ")
+        Component(message_log_use_case, "Message Log Use Case", "TypeScript Module", "src/application/message-log/message-log-use-case.ts: запоминает сообщение пользователя; отправляет ответ бота и запоминает его (запись в базу — в message-log.puml)")
     }
 
     Boundary(adapters_layer, "Adapters — src/adapters/", "Module") {
@@ -36,7 +37,8 @@ System_Ext(frankfurter, "Frankfurter API", "Курсы валют ЕЦБ, без
 Rel_D(telegram_in, webhook_route, "Доставляет Update", "HTTPS POST /functions/v1/bot/webhook/telegram, JSON")
 Rel_D(webhook_route, currency_use_case, "Вызывает convert для /convert", "ESM import")
 Rel_U(currency_use_case, currency_presenter, "Берёт текст ответа", "ESM import")
-Rel_D(currency_use_case, telegram_adapter, "Отправляет ответ через sendMessage", "ESM import")
+Rel_R(currency_use_case, message_log_use_case, "Отправляет ответ через sendMessage", "ESM import")
+Rel_D(message_log_use_case, telegram_adapter, "Вызывает sendMessage", "ESM import")
 Rel_D(currency_use_case, frankfurter_adapter, "Вызывает getRate", "ESM import")
 Rel_D(telegram_adapter, telegram_out, "Вызывает sendMessage", "HTTPS/JSON")
 Rel_D(frankfurter_adapter, frankfurter, "Запрашивает курс между валютами", "HTTPS/JSON: GET /v2/rate/{base}/{quote}")
