@@ -1,0 +1,41 @@
+@startuml C4_Component_AdminApi_ChatHistory
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/v2.14.0/C4_Component.puml
+
+hide stereotype
+skinparam linetype polyline
+skinparam nodesep 120
+skinparam ranksep 90
+
+title Диаграмма компонентов — Admin API: история переписки
+
+' Общая картина — 02-container.puml, контракт — docs/api/admin-api/, таблицы и view — er-diagram.puml.
+
+Container(admin, "Admin", "Статическое веб-приложение, TypeScript", "Админка в браузере владельца бота")
+
+Container_Boundary(admin_api, "Admin API — Supabase Edge Function, Deno, TypeScript") {
+    Boundary(presentation_layer, "Presentation — src/presentation/", "Module") {
+        Component(admin_api_route, "Admin API Route", "TypeScript Module", "src/presentation/admin-api.ts: пути и методы, CORS, разбор chatId и page, JSON по контракту, ответы 400, 404, 405 и 500")
+    }
+    Boundary(application_layer, "Application — src/application/", "Module") {
+        Component(chat_history_use_case, "Chat History Use Case", "TypeScript Module", "src/application/chat-history-use-case.ts: проверка параметров, страницы по 5, порядок внутри страницы от старых к новым")
+    }
+    Boundary(adapters_layer, "Adapters — src/adapters/", "Module") {
+        Component(supabase_adapter, "Supabase Adapter", "TypeScript Module", "src/adapters/supabase.ts: findChatsWithLastMessage, findMessages; ждёт базу не дольше 3 секунд на запрос")
+    }
+}
+
+ContainerDb(database, "Database", "Supabase Postgres", "Таблицы chats и messages, view chats_with_last_message")
+
+Rel_D(admin, admin_api_route, "Запрашивает диалоги и страницу сообщений", "HTTPS/JSON: GET /chats, GET /messages")
+Rel_D(admin_api_route, chat_history_use_case, "Вызывает chats, isValid и messages", "ESM import")
+Rel_D(chat_history_use_case, supabase_adapter, "Вызывает findChatsWithLastMessage и findMessages", "ESM import")
+Rel_D(supabase_adapter, database, "Читает диалоги и сообщения", "HTTPS/JSON: /rest/v1")
+
+legend right
+  <color:#000000><b>Легенда</b></color>
+  |<#85BBF0><color:#000000> Компонент (наш код) </color>|
+  |<#438DD5><color:#FFFFFF> Контейнер или база данных (наши) </color>|
+  |<#FFFFFF><color:#444444> - - -  Граница контейнера / модуля </color>|
+  |<#FFFFFF><color:#444444> ───▶  Вызов: от вызывающего к вызываемому </color>|
+endlegend
+@enduml

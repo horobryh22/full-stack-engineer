@@ -42,7 +42,7 @@ Deployment_Node(supabase, "Supabase", "Облачная платформа, пр
         Container(health, "Health Check", "Supabase Edge Function, Deno, TypeScript", "Отвечает 200 и JSON status: ok")
     }
     Deployment_Node(edge_function_admin_api, "Edge Function admin-api", "Supabase Edge Functions, verify_jwt false и import_map deno.json в корне репозитория (config.jsonc), путь /functions/v1/admin-api; своих секретов нет, адрес и ключ базы (SUPABASE_*) задаёт платформа") {
-        Container(admin_api, "Admin API", "Supabase Edge Function, Deno, TypeScript", "Отдаёт диалоги и сообщения, только чтение. Ещё не реализовано")
+        Container(admin_api, "Admin API", "Supabase Edge Function, Deno, TypeScript", "Отдаёт диалоги и сообщения, только чтение")
     }
     Deployment_Node(postgres, "Postgres", "База проекта, регион eu-west-1; функции ходят через Data API (PostgREST)") {
         ContainerDb(database, "Database", "Supabase Postgres", "Журнал переписки: chats и messages")

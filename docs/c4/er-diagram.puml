@@ -73,13 +73,37 @@ note right of messages
     порядок задаёт **id**.
 end note
 
+entity "chats_with_last_message" as chats_view <<view>> #FFF8E1 {
+    id : bigint
+    first_name : text
+    last_name : text
+    username : text
+    last_message_id : bigint
+    last_message_role : message_role
+    last_message_preview : text
+    last_message_sent_at : timestamptz
+}
+
+note right of chats_view
+    **Список диалогов для админки**
+    **(SQL-представление, данных не хранит).**
+    Диалог и его последнее сообщение;
+    диалога без сообщений здесь нет.
+
+    **last_message_preview** — первые
+    100 символов текста.
+end note
+
 ' === Связи ===
 
 chats ||--o{ messages : "содержит"
+chats ||..o| chats_view
+messages ||..o| chats_view : "последнее"
 
 legend right
     | Цвет | Домен |
     |<#E8F5E9>| Собеседники |
     |<#F3E5F5>| Переписка |
+    |<#FFF8E1>| Представление (view) |
 end legend
 @enduml
