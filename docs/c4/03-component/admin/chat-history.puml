@@ -18,7 +18,7 @@ Container_Boundary(admin, "Admin — статическое веб-прилож�
     Component(query_client, "Query Client", "TanStack Query", "src/app/query-client.ts: кеш ответов в памяти до перезагрузки страницы, один повтор при ошибке")
     Component(chats_section, "Chats Section", "React Component", "src/features/chats/chats-section.tsx: экран раздела; состояние (useState): выбранный диалог и номер страницы")
     Component(chat_list, "Chat List", "React Components, Ant Design X", "src/features/chats/components/chat-list/: «Все диалоги» и список диалогов; загрузка и ошибка")
-    Component(message_pane, "Message Pane", "React Components, Ant Design X", "src/features/chats/components/: message-pane/, message-feed/, page-switcher/: сообщения и переключатель страниц; загрузка, ошибка, «Сообщений пока нет»")
+    Component(message_pane, "Message Pane", "React Components, Ant Design X", "src/features/chats/components/: message-pane/, message-feed/, page-switcher/: сообщения, ответ-фото картинкой (utils/photo.ts находит адрес в тексте) и переключатель страниц; загрузка, ошибка, «Сообщений пока нет»")
     Component(queries, "Chats и Messages Query", "TypeScript Modules", "src/features/chats/api/: chats-query.ts, messages-query.ts: ключ кеша и запрос; types.ts: типы ответов по контракту")
     Component(api_client, "API Client", "TypeScript Module", "src/lib/api-client.ts: apiGet, единственный fetch; адрес из VITE_ADMIN_API_URL, ошибка при статусе не 2xx")
 }

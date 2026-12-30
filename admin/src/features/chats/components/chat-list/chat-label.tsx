@@ -1,6 +1,7 @@
 import type { ChatListItem } from '../../api/types.ts';
 import { formatChatTime } from '../../utils/date-time.ts';
 import { toPerson } from '../../utils/person.ts';
+import { getPhotoUrl } from '../../utils/photo.ts';
 import { ChatName } from './chat-name.tsx';
 import styles from './chat-label.module.css';
 
@@ -18,7 +19,7 @@ export function ChatLabel({ chat }: { chat: ChatListItem }) {
       {username && <span className={styles.username}>{username}</span>}
       <span className={styles.preview}>
         {role === 'assistant' && 'Бот: '}
-        {textPreview}
+        {getPhotoUrl(role, textPreview) ? 'Фото' : textPreview}
       </span>
     </span>
   );

@@ -31,7 +31,7 @@ src/
 │       │   ├── message-feed/   the bubbles of one page
 │       │   ├── page-switcher/
 │       │   └── avatars/
-│       └── utils/          pure functions: person.ts (name, initials, colour), date-time.ts
+│       └── utils/          pure functions: person.ts (name, initials, colour), date-time.ts, photo.ts (URL of a photo reply)
 ├── components/             shared UI, knows nothing about sections: icons/ (one per file), load-error/
 └── lib/
     └── api-client.ts       `apiGet`: the only `fetch`, throws on an error status
@@ -55,7 +55,8 @@ The layout follows the feature-based structure of [bulletproof-react](https://gi
 - `MessagePane` has a `key` with the chat: the previous page, kept for its page count while another one loads, always belongs to the same chat.
 - No auto-refresh: the owner reloads the page.
 - The page size and message order come from the backend; do not reorder or re-slice.
-- Desktop only, light theme. A photo reply is shown as its text `[фото] <url>`.
+- Desktop only, light theme.
+- A photo reply is stored as the text `[фото] <url>` (`docs/specs/05-message-log.md`) and shown as a picture loaded straight from that URL; in the chat list it is «Фото». Only a reply of the bot counts: the same text from a person stays text. The picture has a fixed height, also while loading and on error, because the page opens scrolled to its bottom and must not jump.
 - Interface text is in Russian. The error text is fixed by the spec (FR-4.3); details of an error are never shown.
 - `VITE_ADMIN_API_URL` is public, so never put a secret into a `VITE_*` variable.
 - A contract change updates `src/features/chats/api/types.ts` in the same change.

@@ -20,6 +20,7 @@ export const theme: ThemeConfig = {
     borderRadiusLG: 14,
   },
   components: {
+    Image: { colorBgMask: 'rgba(11, 42, 36, 0.78)' },
     Layout: { siderBg: sider, bodyBg: sider },
     Menu: {
       darkItemBg: sider,

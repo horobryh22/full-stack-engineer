@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { BubbleItemType } from '@ant-design/x';
 import type { Message } from '../../api/types.ts';
+import { getPhotoUrl } from '../../utils/photo.ts';
 
 const commandStyle: CSSProperties = {
   color: 'var(--ant-color-primary)',
@@ -8,6 +9,8 @@ const commandStyle: CSSProperties = {
   fontSize: 14,
   fontWeight: 500,
 };
+
+const photoStyle: CSSProperties = { padding: 0, background: 'none' };
 
 export function bubbleStyles({ role, text }: Message, marginTop: number): BubbleItemType['styles'] {
   const fromBot = role === 'assistant';
@@ -26,6 +29,7 @@ export function bubbleStyles({ role, text }: Message, marginTop: number): Bubble
       lineHeight: '24px',
       overflowWrap: 'anywhere',
       ...(!fromBot && text.startsWith('/') && commandStyle),
+      ...(getPhotoUrl(role, text) && photoStyle),
     },
   };
 }
