@@ -7,12 +7,13 @@ A repository for several applications. This file holds only what they share: the
 | Path | What it is | Rules |
 |---|---|---|
 | `supabase/` | Telegram assistant bot: the Supabase project with the Edge Functions `bot` (Telegram webhook), `admin-api` (read-only backend of the admin app) and `health` (liveness check), application code in `supabase/src/`, scripts in `supabase/scripts/` | `supabase/AGENTS.md` |
+| `admin/` | Admin app: a static web app (React, Vite) that shows the bot owner the chat history; its backend is the function `admin-api`, the only link between them is the contract `docs/api/admin-api/` | `admin/AGENTS.md` |
 
-A new application gets its own top-level folder with its own `AGENTS.md`, a row in this table, and its containers in `docs/c4/` (see the level 3 rules below). Diagram text and specs are in Russian.
+A new application gets its own top-level folder with its own `AGENTS.md` and `README.md`, a row in this table and in the root `README.md` (which is only a map of the repo), and its containers in `docs/c4/` (see the level 3 rules below). Diagram text and specs are in Russian.
 
 ## Shared tooling in the repo root
 
-- `deno.json`, `deno.lock`, `.npmrc`: the Deno config of the Supabase functions and scripts (imports, lint, every `deno task`; run tasks from the repo root). Why it lives in the root: `supabase/AGENTS.md`.
+- `deno.json`, `deno.lock`, `.npmrc`: the Deno config of the Supabase functions and scripts (imports, lint, every `deno task`; run tasks from the repo root). They do not cover `admin/`, which is a separate npm project with its own `package.json` and `.npmrc`. Why it lives in the root: `supabase/AGENTS.md`.
 - `docker-compose.yaml`: a standalone local Postgres 17 (container `pg`), prepared for upcoming work; no application uses it yet, and it is not part of the local Supabase stack (which runs its own database). Start it with `docker compose up -d`; it reads `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` and `POSTGRES_EXTERNAL_PORT` from the gitignored root `.env` (template: root `.env.example`) and keeps data in the gitignored `data/`. When an application starts using it, describe that in the application's `AGENTS.md` and in `docs/c4/04-deployment/local.puml`.
 - Secrets never go to git: every `.env*` file except `*.env.example` is gitignored, and each template lists the names with comments, without values.
 
@@ -53,7 +54,7 @@ The `in-arch-*` skills describe a generic `docs/architecture/` layout. In this r
 ## C4 level 3 rules
 
 - Level 3 is split by feature: one file per application use case module (`<name>-use-case.ts`) with the presenter and adapters it uses. There is no overview diagram: it was as overloaded as the single diagram it replaced and went stale first; the container as a whole is level 2. A new feature is a new file; existing feature diagrams are not redrawn.
-- A container without layers (`health`: one file, no use cases) has no level 3 diagram; it appears at level 2 and in the deployment files.
+- A container without layers (`health`: one file, no use cases; `admin`: one screen, two requests) has no level 3 diagram; it appears at level 2 and in the deployment files.
 - A component diagram with more than about 10 elements, or with two groups of arrows crossing each other, is split by feature instead of squeezing the layout.
 - A component description starts with its file path relative to `supabase/` (`src/presentation/bot/webhook.ts:`, `functions/bot/index.ts:`).
 - Shared components (Webhook Route, Telegram Adapter) are repeated in every file that needs them, with the same alias, name and description wording. Local `!include` between diagrams is not used: every `.puml` must build on its own.
