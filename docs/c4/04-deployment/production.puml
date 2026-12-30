@@ -25,11 +25,11 @@ System_Ext(joke_api, "JokeAPI", "v2.jokeapi.dev; без ключа")
 System_Ext(dog_api, "Dog CEO API", "dog.ceo/api; без ключа")
 
 Deployment_Node(browser, "Браузер владельца", "Любой современный браузер, здесь исполняется код админки") {
-    Container(admin, "Admin", "Статическое веб-приложение, TypeScript", "Список диалогов и сообщения; адрес Admin API задан при сборке. Ещё не реализовано")
+    Container(admin, "Admin", "Статическое веб-приложение, React, Vite, TypeScript", "Список диалогов и сообщения; адрес Admin API задан при сборке")
 }
 
 Deployment_Node(render, "Render", "Облачная платформа, Static Site, публичный HTTPS-адрес") {
-    Deployment_Node(admin_files, "Сборка админки", "Статические файлы: HTML, JS, CSS. Ещё не реализовано")
+    Deployment_Node(admin_files, "Сборка админки", "Статические файлы: HTML, JS, CSS")
 }
 
 Deployment_Node(supabase, "Supabase", "Облачная платформа, проект full-stack-engineer (ref rmqdjtbpgplxettvslbu, регион проекта eu-west-1: база и секреты); публичный HTTPS-адрес https://rmqdjtbpgplxettvslbu.supabase.co, TLS терминирует платформа") {

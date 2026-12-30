@@ -1,5 +1,3 @@
-// Mirrors the contract docs/api/admin-api/components/schemas/
-
 export type Role = 'user' | 'assistant';
 
 export type Chat = {

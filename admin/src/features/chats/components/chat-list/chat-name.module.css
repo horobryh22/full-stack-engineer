@@ -1,0 +1,14 @@
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+}
+
+[aria-current='true'] .name {
+  color: var(--ant-color-primary-text);
+}
