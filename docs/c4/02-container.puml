@@ -29,7 +29,7 @@ System_Boundary(assistant_bot_system, "Telegram Assistant Bot") {
     Container(health, "Health Check", "Supabase Edge Function, Deno, TypeScript", "Отвечает 200 и JSON status: ok на любой запрос; без секретов и без обращений к внешним сервисам")
     Container(admin, "Admin", "Статическое веб-приложение, React, Vite, TypeScript", "Админка в браузере: список диалогов, сообщения всех диалогов или одного, страницы по 5. Адрес Admin API задаётся настройкой. Production — Render Static Site (см. 04-deployment)")
     Container(admin_api, "Admin API", "Supabase Edge Function, Deno, TypeScript", "Отдаёт админке диалоги и сообщения, только чтение; контракт: docs/api/admin-api/. Отдельная функция, чтобы её сбой не влиял на бота")
-    ContainerDb(database, "Database", "Supabase Postgres", "Журнал переписки: диалоги (chats) и сообщения пользователей и бота (messages), см. er-diagram.puml")
+    ContainerDb(database, "Database", "Supabase Postgres", "Журнал переписки: диалоги (chats) и сообщения пользователей и бота (messages), см. docs/er-diagram.puml")
 }
 
 Rel_D(user, telegram_api, "Отправляет сообщение боту", "Telegram-клиент, MTProto")

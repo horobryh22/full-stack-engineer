@@ -8,7 +8,7 @@ skinparam ranksep 90
 
 title Диаграмма компонентов — Admin API: история переписки
 
-' Общая картина — 02-container.puml, контракт — docs/api/admin-api/, таблицы и view — er-diagram.puml.
+' Общая картина — 02-container.puml, контракт — docs/api/admin-api/, таблицы и view — docs/er-diagram.puml.
 
 Container(admin, "Admin", "Статическое веб-приложение, TypeScript", "Админка в браузере владельца бота")
 

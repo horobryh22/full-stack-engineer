@@ -27,6 +27,7 @@ docs/
 │       ├── openapi.yaml    entry point: general rules, servers, list of paths
 │       ├── paths/          one file per endpoint
 │       └── components/     schemas/ (one file per data type), responses/ (shared errors)
+├── er-diagram.puml         database tables by `supabase/migrations/` (`in-arch-er-diagram`)
 ├── use-cases/              uc-*.puml, business-level scenarios, one folder per actor
 │   ├── user/               the bot's Telegram user
 │   └── owner/              the bot owner in the admin app
@@ -45,13 +46,12 @@ docs/
     │   │   └── chat-history.puml
     │   └── admin/          parts of the web app: screen, state, cache, API requests
     │       └── chat-history.puml
-    ├── 04-deployment/
-    │   ├── local.puml      development machine: local Supabase stack + ngrok tunnel
-    │   └── production.puml Supabase Edge Functions
-    └── er-diagram.puml     database tables, a supplementary view, not a level (`in-arch-er-diagram`); created with the first diagram
+    └── 04-deployment/
+        ├── local.puml      development machine: local Supabase stack + ngrok tunnel
+        └── production.puml Supabase Edge Functions
 ```
 
-The `in-arch-*` skills describe a generic `docs/architecture/` layout. In this repo the layout above wins: use `docs/c4/` wherever a skill says `docs/architecture/`, `01-context.puml` for `c4-1-context.puml`, and so on. Only levels are numbered; files inside a level folder have plain kebab-case names.
+The `in-arch-*` skills describe a generic `docs/architecture/` layout. In this repo the layout above wins: use `docs/c4/` wherever a skill says `docs/architecture/`, `01-context.puml` for `c4-1-context.puml`, and so on; the ER diagram is `docs/er-diagram.puml`. Only levels are numbered; files inside a level folder have plain kebab-case names.
 
 ## C4 level 3 rules
 

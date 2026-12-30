@@ -28,7 +28,7 @@ supabase/
 │   ├── presentation/       one folder per function: bot/, admin-api/
 │   ├── application/
 │   └── adapters/
-├── migrations/             database schema, one SQL file per change (diagram: docs/c4/er-diagram.puml)
+├── migrations/             database schema, one SQL file per change (diagram: docs/er-diagram.puml)
 └── scripts/               not deployed
     ├── register.ts         one-off webhook and menu registration
     └── dev.ts              local run in one command (deno task dev:start)
@@ -58,7 +58,7 @@ Local database from scratch by `migrations/` (deletes all local data): `deno tas
 Database schema changes, from the repo root:
 - The schema changes only through migrations, never by hand in Studio or the SQL editor. Every change is a new file (`supabase migration new <name>`); never edit an applied migration: `supabase db push` skips versions that are already applied, so the databases would diverge.
 - No business logic in triggers or SQL functions: it stays in `src/application/`. The database holds tables, constraints, indexes, access rights and views that only select data (`chats_with_last_message`).
-- Order: write the migration, `deno task sb:reset` (applies it locally, deletes local data), `deno task sb:types`, update `docs/c4/er-diagram.puml`, `deno task check`, then `supabase db push --remote`, then deploy the functions.
+- Order: write the migration, `deno task sb:reset` (applies it locally, deletes local data), `deno task sb:types`, update `docs/er-diagram.puml`, `deno task check`, then `supabase db push --remote`, then deploy the functions.
 
 Once per machine, from the repo root: `supabase login` and `supabase link --project-ref rmqdjtbpgplxettvslbu`.
 
