@@ -21,11 +21,11 @@
       "command": "supabase stop"
     },
     "sb:reset": {
-      "description": "Recreate the local database from supabase/migrations on the running stack (deletes all local data); use it after adding or editing a migration",
+      "description": "Recreate the local database from supabase/migrations on the running stack (deletes all local data); use it after adding a migration",
       "command": "supabase db reset"
     },
     "sb:types": {
-      "description": "Regenerate the database types from the local database; use it after sb:reset with a new or edited migration",
+      "description": "Regenerate the database types from the local database; use it after sb:reset with a new migration",
       "command": "supabase gen types typescript --schema public > supabase/src/adapters/supabase/database.types.ts"
     },
     "sb:serve": {

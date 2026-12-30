@@ -31,6 +31,7 @@ export const messagesTable = {
 
     if (error?.code === PAGE_NOT_FOUND) return null;
     if (error) throw error;
+    if (offset > 0 && data.length === 0) return null;
 
     return { newestFirst: data, total: count ?? 0 };
   },

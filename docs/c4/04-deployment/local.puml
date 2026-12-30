@@ -28,7 +28,7 @@ Deployment_Node(dev_machine, "Машина разработчика", "macOS") {
     Deployment_Node(ngrok_agent, "ngrok agent", "ngrok http 54321, токен в настройках ngrok; запускает deno task dev:start (задача tunnel)")
     Deployment_Node(register, "deno task register", "Запускает deno task dev:start, когда туннель открыт: WEBHOOK_URL=<туннель>/functions/v1, секреты из supabase/functions/.env")
     Deployment_Node(browser, "Браузер", "Страницу отдаёт локальный dev-сервер админки; адрес Admin API: http://127.0.0.1:54321/functions/v1/admin-api") {
-        Container(admin, "Admin", "Статическое веб-приложение, TypeScript", "Список диалогов и сообщения. Ещё не реализовано")
+        Container(admin, "Admin", "Статическое веб-приложение, React, Vite, TypeScript", "Список диалогов и сообщения")
     }
     Deployment_Node(docker, "Docker", "Локальный стек Supabase без лишних контейнеров (db, rest, kong, edge-runtime, studio с логами): запускает deno task dev:start (задача sb:start)") {
         Deployment_Node(edge_runtime, "Edge Runtime", "supabase functions serve за API-шлюзом стека на 127.0.0.1:54321 (/functions/v1 -> функция), Deno 2, перезагрузка при изменении файлов; секреты из supabase/functions/.env") {

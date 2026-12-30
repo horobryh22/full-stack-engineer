@@ -1,0 +1,4 @@
+.avatar.avatar {
+  flex: none;
+  background: var(--ant-color-primary);
+}

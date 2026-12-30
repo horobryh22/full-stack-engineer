@@ -1,0 +1,11 @@
+.button.button {
+  min-width: 108px;
+  height: 40px;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.button.button:not(:disabled) {
+  color: var(--ant-color-primary-text);
+}

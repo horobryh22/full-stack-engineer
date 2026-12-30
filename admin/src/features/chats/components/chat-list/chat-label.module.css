@@ -1,0 +1,37 @@
+.label {
+  display: flex;
+  flex-direction: column;
+}
+
+.nameLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.username,
+.preview {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.time {
+  flex: none;
+  color: var(--ant-color-text-secondary);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.username {
+  color: var(--ant-color-primary);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.preview {
+  margin-top: 4px;
+  color: var(--ant-color-text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+}

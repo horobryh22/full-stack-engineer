@@ -1,0 +1,37 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+  max-width: 100%;
+  padding: 0 4px;
+  color: var(--ant-color-text-secondary);
+  font-size: 13px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.fromBot {
+  justify-content: flex-end;
+}
+
+.dot {
+  align-self: center;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.sender {
+  color: var(--ant-color-text);
+  font-weight: 600;
+}
+
+.username {
+  color: var(--ant-color-primary);
+}
+
+.time {
+  margin-left: 4px;
+  font-size: 12px;
+}

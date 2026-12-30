@@ -1,0 +1,42 @@
+.nav,
+.collapsed {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 26px 16px;
+}
+
+.collapsed {
+  padding-inline: 14px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-left: 6px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.brand svg {
+  flex: none;
+}
+
+.collapsed .brand {
+  justify-content: center;
+  padding-left: 0;
+}
+
+.nav :global(.ant-menu-item-selected) {
+  font-weight: 600;
+}
+
+.soon {
+  color: #9dbdb3;
+  font-size: 12px;
+  font-weight: 500;
+}

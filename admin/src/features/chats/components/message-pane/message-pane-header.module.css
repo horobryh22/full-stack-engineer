@@ -1,0 +1,47 @@
+.header {
+  flex: none;
+  border-bottom: 1px solid var(--ant-color-border-secondary);
+  background: var(--ant-color-bg-container);
+}
+
+.content {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 940px;
+  min-height: 71px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.title {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+  min-width: 0;
+}
+
+.name,
+.username {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  margin: 0;
+  color: var(--ant-color-text);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 28px;
+  letter-spacing: -0.01em;
+}
+
+.username {
+  color: var(--ant-color-primary);
+  font-size: 14px;
+  line-height: 24px;
+}
