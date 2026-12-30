@@ -1,0 +1,26 @@
+type: object
+required:
+  - id
+  - role
+  - text
+  - sentAt
+  - chat
+properties:
+  id:
+    type: integer
+    format: int64
+    description: Идентификатор сообщения в журнале (не в Telegram).
+  role:
+    $ref: ./Role.yaml
+  text:
+    type: string
+    description: |
+      Полный текст с переносами строк. Ответ-фото хранится как `[фото] <адрес картинки>`.
+  sentAt:
+    type: string
+    format: date-time
+    description: Когда сообщение отправлено.
+  chat:
+    $ref: ./Chat.yaml
+    description: |
+      Диалог, из которого сообщение. Для `role: user` это и есть отправитель.

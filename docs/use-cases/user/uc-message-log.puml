@@ -1,0 +1,51 @@
+@startuml UC_MessageLog
+title Сценарий — Журнал переписки
+
+actor "Пользователь" as user
+participant "Telegram" as telegram
+participant "Бот" as system
+
+== Обычный диалог ==
+user -> telegram : Пишет /weather Минск
+telegram -> system : Сообщение пользователя
+activate system
+system -> system : Запоминает сообщение пользователя
+system -> telegram : Ответ с погодой
+telegram --> user : Ответ с погодой
+system -> system : Запоминает свой ответ
+deactivate system
+
+note over telegram, system
+  О сообщении пользователя известно: диалог, имя (фамилия и username, если есть),
+  текст и время отправки. Об ответе бота: диалог, текст и время отправки.
+  Всегда видно, кто автор: пользователь или бот.
+  Фото (/dog) запоминается текстом «[фото] <адрес картинки>».
+end note
+
+== Сообщение без текста ==
+user -> telegram : Отправляет стикер, фото или голосовое
+telegram -> system : Сообщение без текста
+activate system
+system -> telegram : Подсказка со списком команд
+telegram --> user : Подсказка со списком команд
+deactivate system
+
+note over telegram, system
+  В журнале не появляется ничего: ни сообщение, ни подсказка.
+  Изменения уже отправленных сообщений тоже не запоминаются.
+end note
+
+== Повторная доставка ==
+telegram -> system : То же сообщение ещё раз
+activate system
+system -> system : Узнаёт сообщение,\nвторой раз не запоминает
+system -> telegram : Ответ ещё раз
+telegram --> user : Ответ ещё раз
+system -> system : Запоминает второй ответ
+deactivate system
+
+note over telegram, system
+  Редкий случай: Telegram не узнал, что бот уже получил сообщение.
+  В журнале одно сообщение пользователя и оба ответа бота.
+end note
+@enduml

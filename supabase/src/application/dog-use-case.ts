@@ -1,6 +1,6 @@
 import { dogApi } from '../adapters/dog-api.ts';
 import { telegram } from '../adapters/telegram.ts';
-import { dogPresenter } from '../presentation/presenters/dog-presenter.ts';
+import { dogPresenter } from '../presentation/bot/presenters/dog-presenter.ts';
 
 export const dogUseCase = {
   async random({ chatId }: { chatId: number }) {

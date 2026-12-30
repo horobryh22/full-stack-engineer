@@ -1,0 +1,23 @@
+allOf:
+  - $ref: ./Chat.yaml
+  - type: object
+    required:
+      - lastMessage
+    properties:
+      lastMessage:
+        type: object
+        description: Последнее сообщение диалога, от пользователя или от бота.
+        required:
+          - role
+          - textPreview
+          - sentAt
+        properties:
+          role:
+            $ref: ./Role.yaml
+          textPreview:
+            type: string
+            maxLength: 100
+            description: Первые 100 символов текста. Многоточие добавляет админка.
+          sentAt:
+            type: string
+            format: date-time

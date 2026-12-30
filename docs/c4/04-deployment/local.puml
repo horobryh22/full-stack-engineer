@@ -10,6 +10,8 @@ title Диаграмма развёртывания — Telegram Assistant Bot (
 
 Person(user, "Пользователь Telegram", "Пишет dev-боту текстовые сообщения и команды /start, /weather, /convert, /joke, /dog")
 
+Person(developer, "Разработчик", "Открывает админку локально")
+
 System_Ext(telegram_api, "Telegram Bot API", "Платформа Telegram, api.telegram.org; dev-бот со своим токеном")
 
 System_Ext(weather_api, "WeatherAPI.com", "api.weatherapi.com; ключ WEATHER_API_KEY из supabase/functions/.env")
@@ -20,33 +22,55 @@ System_Ext(joke_api, "JokeAPI", "v2.jokeapi.dev; без ключа")
 
 System_Ext(dog_api, "Dog CEO API", "dog.ceo/api; без ключа")
 
-Deployment_Node(cf_edge, "Cloudflare Edge", "Cloudflare Quick Tunnel, публичный HTTPS-адрес *.trycloudflare.com, новый при каждом запуске")
+Deployment_Node(ngrok_edge, "ngrok Edge", "Облако ngrok, бесплатный план; публичный HTTPS-адрес <домен>.ngrok-free.dev, постоянный для аккаунта")
 
 Deployment_Node(dev_machine, "Машина разработчика", "macOS") {
-    Deployment_Node(cloudflared, "cloudflared", "Cloudflare Tunnel client, cloudflared tunnel --url http://127.0.0.1:54321; запускает deno task dev:start (задача tunnel)")
-    Deployment_Node(register, "deno task register", "Запускает deno task dev:start, когда адрес туннеля появился в DNS (проверка через dns.google): WEBHOOK_URL=<туннель>/functions/v1, секреты из supabase/functions/.env")
-    Deployment_Node(docker, "Docker", "Локальный стек Supabase без лишних контейнеров (db, kong, edge-runtime, studio с логами): запускает deno task dev:start (задача sb:start)") {
+    Deployment_Node(ngrok_agent, "ngrok agent", "ngrok http 54321, токен в настройках ngrok; запускает deno task dev:start (задача tunnel)")
+    Deployment_Node(register, "deno task register", "Запускает deno task dev:start, когда туннель открыт: WEBHOOK_URL=<туннель>/functions/v1, секреты из supabase/functions/.env")
+    Deployment_Node(browser, "Браузер", "Страницу отдаёт локальный dev-сервер админки; адрес Admin API: http://127.0.0.1:54321/functions/v1/admin-api") {
+        Container(admin, "Admin", "Статическое веб-приложение, TypeScript", "Список диалогов и сообщения. Ещё не реализовано")
+    }
+    Deployment_Node(docker, "Docker", "Локальный стек Supabase без лишних контейнеров (db, rest, kong, edge-runtime, studio с логами): запускает deno task dev:start (задача sb:start)") {
         Deployment_Node(edge_runtime, "Edge Runtime", "supabase functions serve за API-шлюзом стека на 127.0.0.1:54321 (/functions/v1 -> функция), Deno 2, перезагрузка при изменении файлов; секреты из supabase/functions/.env") {
             Container(bot, "Assistant Bot", "Supabase Edge Function, Deno, TypeScript", "Обработчик вебхука на /functions/v1/bot/webhook/telegram")
+            Container(admin_api, "Admin API", "Supabase Edge Function, Deno, TypeScript", "/functions/v1/admin-api: диалоги и сообщения, только чтение")
+            Container(health, "Health Check", "Supabase Edge Function, Deno, TypeScript", "http://127.0.0.1:54321/functions/v1/health: 200 и JSON status: ok")
+        }
+        Deployment_Node(postgres, "Postgres", "Контейнер db, порт 54322; функции ходят через API-шлюз и PostgREST (контейнер rest); миграции применяет deno task sb:reset") {
+            ContainerDb(database, "Database", "Supabase Postgres", "Журнал переписки: chats и messages")
         }
     }
 }
 
 Rel_D(user, telegram_api, "Отправляет сообщение боту", "Telegram-клиент, MTProto")
-Rel_R(telegram_api, cf_edge, "Доставляет обновление", "HTTPS POST <туннель>/functions/v1/bot/webhook/telegram, секрет в X-Telegram-Bot-Api-Secret-Token")
-Rel_D(cf_edge, cloudflared, "Передаёт запрос в туннель", "QUIC, соединение открыто cloudflared")
-Rel_D(cloudflared, bot, "Проксирует запрос", "HTTP 127.0.0.1:54321")
+Rel_R(telegram_api, ngrok_edge, "Доставляет обновление", "HTTPS POST <туннель>/functions/v1/bot/webhook/telegram, секрет в X-Telegram-Bot-Api-Secret-Token")
+Rel_D(ngrok_edge, ngrok_agent, "Передаёт запрос в туннель", "TLS, соединение открыто ngrok agent")
+Rel_D(ngrok_agent, bot, "Проксирует запрос", "HTTP 127.0.0.1:54321")
+Rel_D(developer, admin, "Смотрит историю переписки", "Браузер")
+Rel_D(admin, admin_api, "Запрашивает диалоги и сообщения", "HTTP/JSON: 127.0.0.1:54321, GET /chats, /messages")
+Rel_D(admin_api, database, "Читает диалоги и сообщения", "HTTP/JSON: /rest/v1 через API-шлюз")
 Rel_U(register, telegram_api, "Регистрирует вебхук на адрес туннеля и меню команд", "HTTPS/JSON: setWebhook, setMyCommands")
-Rel_L(bot, telegram_api, "Отправляет ответ", "HTTPS/JSON: sendMessage, sendPhoto")
+Rel_U(bot, telegram_api, "Отправляет ответ", "HTTPS/JSON: sendMessage, sendPhoto")
+Rel_D(bot, database, "Запоминает сообщения и ответы", "HTTP/JSON: /rest/v1 через API-шлюз")
 Rel_D(bot, weather_api, "Запрашивает текущую погоду по /weather", "HTTPS/JSON: GET /v1/current.json")
 Rel_D(bot, frankfurter, "Запрашивает курс между двумя валютами по /convert", "HTTPS/JSON: GET /v2/rate/{base}/{quote}")
 Rel_D(bot, joke_api, "Запрашивает случайную шутку по /joke", "HTTPS/JSON: GET /joke/{категория}?safe-mode")
 Rel_D(bot, dog_api, "Запрашивает случайное фото собаки по /dog", "HTTPS/JSON: GET /breeds/image/random")
 
+' Раскладка: порядок в рядах подобран так, чтобы стрелки админки и бота меньше пересекались
+Lay_R(telegram_api, developer)
+Lay_R(ngrok_agent, admin)
+Lay_R(bot, admin_api)
+Lay_R(admin_api, health)
+Lay_R(weather_api, database)
+Lay_R(frankfurter, database)
+Lay_R(joke_api, database)
+Lay_R(dog_api, database)
+
 legend right
   <color:#000000><b>Легенда</b></color>
   |<#08427B><color:#FFFFFF> Пользователь </color>|
-  |<#438DD5><color:#FFFFFF> Контейнер (наш) </color>|
+  |<#438DD5><color:#FFFFFF> Контейнер или база данных (наши) </color>|
   |<#999999><color:#FFFFFF> Внешняя система </color>|
   |<#FFFFFF><color:#444444> ▭  Узел инфраструктуры (машина, процесс, сервис) </color>|
   |<#FFFFFF><color:#444444> ───▶  Запрос: от инициатора к получателю </color>|

@@ -1,4 +1,5 @@
 import { env } from '../env.ts';
+import { messageLog } from './message-log.ts';
 
 const API_URL = `https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}`;
 
@@ -33,13 +34,17 @@ export const telegram = {
     });
     const data = await response.json();
     if (!data.ok) throw new Error(`sendPhoto failed: ${data.description}`);
+    await messageLog.saveReply(data.result, `[фото] ${photoUrl}`);
   },
 
-  async sendMessage(chatId: number, text: string) {
-    await fetch(`${API_URL}/sendMessage`, {
+  async sendMessage(chatId: number, text: string, { log = true } = {}) {
+    const response = await fetch(`${API_URL}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chat_id: chatId, text }),
     });
+    const data = await response.json();
+    if (!data.ok) throw new Error(`sendMessage failed: ${data.description}`);
+    if (log) await messageLog.saveReply(data.result, text);
   },
 };

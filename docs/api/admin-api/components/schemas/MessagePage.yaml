@@ -1,0 +1,27 @@
+type: object
+required:
+  - items
+  - page
+  - pageSize
+  - totalItems
+  - totalPages
+properties:
+  items:
+    type: array
+    maxItems: 5
+    items:
+      $ref: ./Message.yaml
+  page:
+    type: integer
+    minimum: 1
+    description: Запрошенная страница.
+  pageSize:
+    type: integer
+    const: 5
+  totalItems:
+    type: integer
+    minimum: 0
+    description: Сколько всего сообщений в выбранном режиме (один диалог или все).
+  totalPages:
+    type: integer
+    minimum: 0

@@ -1,6 +1,6 @@
 import { jokeApi } from '../adapters/joke-api.ts';
 import { telegram } from '../adapters/telegram.ts';
-import { jokePresenter } from '../presentation/presenters/joke-presenter.ts';
+import { jokePresenter } from '../presentation/bot/presenters/joke-presenter.ts';
 
 export const jokeUseCase = {
   isValid({ words }: { words: string[] }) {

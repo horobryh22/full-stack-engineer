@@ -1,6 +1,6 @@
 import { frankfurter } from '../adapters/frankfurter.ts';
 import { telegram } from '../adapters/telegram.ts';
-import { currencyPresenter } from '../presentation/presenters/currency-presenter.ts';
+import { currencyPresenter } from '../presentation/bot/presenters/currency-presenter.ts';
 
 type Conversion = { amount: string; from: string; to: string };
 

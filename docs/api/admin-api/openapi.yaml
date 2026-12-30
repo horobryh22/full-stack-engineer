@@ -1,0 +1,43 @@
+openapi: 3.1.0
+
+info:
+  title: Admin API
+  version: 0.1.0
+  description: |
+    Контракт между админкой бота и её бэкендом. Только чтение журнала переписки.
+
+    Требования: `docs/specs/06-admin-chat-history.md`,
+    сценарий: `docs/use-cases/owner/uc-chat-history.puml`.
+
+    Общие правила:
+    - Все ответы в JSON, имена полей в camelCase, время в UTC (ISO 8601).
+    - Поле без значения приходит как `null`, а не пропускается.
+    - Любой ответ, кроме 200, админка показывает как «Не удалось загрузить данные,
+      попробуйте позже» (FR-4.3). Тело ошибки нужно разработчику, а не владельцу.
+      Ошибки самой платформы (например, функция не запустилась) могут прийти в другом формате.
+    - Админка работает с другого домена, поэтому каждый ответ, включая ошибки, содержит
+      CORS-заголовки, а на `OPTIONS` бэкенд отвечает сам.
+    - Неизвестный путь: 404 `not_found`. Метод, отличный от `GET` и `OPTIONS`:
+      405 `method_not_allowed`. Тело такое же, как у других ошибок (`Error`).
+    - Авторизации пока нет: она появится позже (см. ТЗ).
+
+servers:
+  - url: https://{projectRef}.supabase.co/functions/v1/admin-api
+    description: Production
+    variables:
+      projectRef:
+        default: project-ref
+        description: Идентификатор проекта Supabase
+  - url: http://127.0.0.1:54321/functions/v1/admin-api
+    description: Локальный стек Supabase
+
+security: []
+
+tags:
+  - name: Журнал переписки
+
+paths:
+  /chats:
+    $ref: paths/chats.yaml
+  /messages:
+    $ref: paths/messages.yaml

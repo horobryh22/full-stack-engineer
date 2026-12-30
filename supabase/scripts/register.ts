@@ -1,11 +1,11 @@
 // Points the Telegram webhook at the function and publishes the command menu.
 // Run after the first deploy or when the URL, token/secret or command menu changes:
-// `deno task register` (dev bot) or `deno task register:prod`; `deno task dev:start` runs it on every new tunnel.
+// `deno task register` (dev bot) or `deno task register:prod`; `deno task dev:start` runs it on every start.
 import { z } from 'zod';
 import { telegram } from '../src/adapters/telegram.ts';
 import { commandsUseCase } from '../src/application/commands-use-case.ts';
 import { env } from '../src/env.ts';
-import { WEBHOOK_PATH } from '../src/presentation/webhook.ts';
+import { WEBHOOK_PATH } from '../src/presentation/bot/webhook.ts';
 
 const functionsUrl = z
   .url({ protocol: /^https$/, error: 'expected the HTTPS base URL of the functions, e.g. https://<ref>.supabase.co/functions/v1' })
