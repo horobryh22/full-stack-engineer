@@ -31,6 +31,8 @@ export const messagesTable = {
 
     if (error?.code === PAGE_NOT_FOUND) return null;
     if (error) throw error;
+    // An offset equal to the total is not an error for PostgREST: it returns no rows
+    if (offset > 0 && data.length === 0) return null;
 
     return { newestFirst: data, total: count ?? 0 };
   },
