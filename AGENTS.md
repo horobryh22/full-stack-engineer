@@ -41,7 +41,9 @@ docs/
     │   │   ├── dog.puml
     │   │   ├── commands.puml
     │   │   └── message-log.puml
-    │   └── admin-api/
+    │   ├── admin-api/
+    │   │   └── chat-history.puml
+    │   └── admin/          parts of the web app: screen, state, cache, API requests
     │       └── chat-history.puml
     ├── 04-deployment/
     │   ├── local.puml      development machine: local Supabase stack + ngrok tunnel
@@ -53,10 +55,10 @@ The `in-arch-*` skills describe a generic `docs/architecture/` layout. In this r
 
 ## C4 level 3 rules
 
-- Level 3 is split by feature: one file per application use case module (`<name>-use-case.ts`) with the presenter and adapters it uses. There is no overview diagram: it was as overloaded as the single diagram it replaced and went stale first; the container as a whole is level 2. A new feature is a new file; existing feature diagrams are not redrawn.
-- A container without layers (`health`: one file, no use cases; `admin`: one screen, two requests) has no level 3 diagram; it appears at level 2 and in the deployment files.
+- Level 3 is split by feature: one file per application use case module (`<name>-use-case.ts`) with the presenter and adapters it uses; in `admin`, one file per section of the menu (`admin/src/features/<name>/`). There is no overview diagram: it was as overloaded as the single diagram it replaced and went stale first; the container as a whole is level 2. A new feature is a new file; existing feature diagrams are not redrawn.
+- A container without layers (`health`: one file, no use cases) has no level 3 diagram; it appears at level 2 and in the deployment files.
 - A component diagram with more than about 10 elements, or with two groups of arrows crossing each other, is split by feature instead of squeezing the layout.
-- A component description starts with its file path relative to `supabase/` (`src/presentation/bot/webhook.ts:`, `functions/bot/index.ts:`).
+- A component description starts with its file path relative to the application folder, `supabase/` or `admin/` (`src/presentation/bot/webhook.ts:`, `functions/bot/index.ts:`, `src/lib/api-client.ts:`).
 - Shared components (Webhook Route, Telegram Adapter) are repeated in every file that needs them, with the same alias, name and description wording. Local `!include` between diagrams is not used: every `.puml` must build on its own.
 - Use case -> presenter arrows go up (`Rel_U`), because the use case is the caller (see the temporary exception in `supabase/AGENTS.md`). Composition Root, Register Script and Env Config (outside the layers) are drawn once, in the diagram of the feature they take part in (`commands.puml`: Telegram calls the composition root, which takes `WEBHOOK_PATH` from the webhook route and forwards matching POST requests to it; the register script, drawn outside the container because it is not deployed, calls `register`).
 - Level 3 files live in `03-component/<container-slug>/`.
@@ -69,6 +71,6 @@ The `in-arch-*` skills describe a generic `docs/architecture/` layout. In this r
 
 ## Keeping docs in sync
 
-- A change to an application's code updates its docs in the same change: its `AGENTS.md`, the specs, and the diagrams. For the bot: layers, modules, adapters or presenters in `supabase/src/`, the entry points in `supabase/functions/` or `supabase/scripts/register.ts` update the matching feature diagram; a new or removed function updates `02-container.puml` and both deployment files.
+- A change to an application's code updates its docs in the same change: its `AGENTS.md`, the specs, and the diagrams. For the bot: layers, modules, adapters or presenters in `supabase/src/`, the entry points in `supabase/functions/` or `supabase/scripts/register.ts` update the matching feature diagram; a new or removed function updates `02-container.puml` and both deployment files. For the admin app: components, state, cache or API modules in `admin/src/` update `docs/c4/03-component/admin/`.
 - A change to an HTTP API updates its contract in `docs/api/` in the same change; check it with `npx @redocly/cli lint docs/api/<name>/openapi.yaml`.
 - Build a PNG of every changed `.puml` in Docker (`plantuml/plantuml:1.2024.7`, see `in-arch-c4-diagrams`), look at the PNG, then delete it. Do not commit PNG/SVG or `.before.puml` files.

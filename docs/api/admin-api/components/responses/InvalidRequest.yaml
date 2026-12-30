@@ -6,4 +6,4 @@ content:
     example:
       error:
         code: invalid_request
-        message: 'page: ожидается целое число от 1'
+        message: 'page: целое число от 1 до 1000000; chatId: целое число, id диалога'

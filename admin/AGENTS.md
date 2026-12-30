@@ -1,6 +1,6 @@
 # Admin app: `admin/`
 
-A static web app for the bot owner: the list of chats and their messages, read-only. Requirements: `docs/specs/06-admin-chat-history.md`; API contract: `docs/api/admin-api/`; scenario: `docs/use-cases/owner/uc-chat-history.puml`. Repo-wide rules: root `AGENTS.md`. Commands and deploy settings: `README.md`.
+A static web app for the bot owner: the list of chats and their messages, read-only. Requirements: `docs/specs/06-admin-chat-history.md`; API contract: `docs/api/admin-api/`; scenario: `docs/use-cases/owner/uc-chat-history.puml`; component diagram: `docs/c4/03-component/admin/chat-history.puml`, updated in the same change as the code it shows. Repo-wide rules: root `AGENTS.md`. Commands and deploy settings: `README.md`.
 
 A separate npm project: no npm workspaces and no code shared with `supabase/`; the two are linked only by the HTTP contract. `.npmrc` repeats the root one because npm does not read it from a parent folder. Run npm from `admin/`; run `npm run check` after every change.
 
