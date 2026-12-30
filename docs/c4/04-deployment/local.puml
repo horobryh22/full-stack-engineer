@@ -22,11 +22,11 @@ System_Ext(joke_api, "JokeAPI", "v2.jokeapi.dev; без ключа")
 
 System_Ext(dog_api, "Dog CEO API", "dog.ceo/api; без ключа")
 
-Deployment_Node(cf_edge, "Cloudflare Edge", "Cloudflare Quick Tunnel, публичный HTTPS-адрес *.trycloudflare.com, новый при каждом запуске")
+Deployment_Node(ngrok_edge, "ngrok Edge", "Облако ngrok, бесплатный план; публичный HTTPS-адрес <домен>.ngrok-free.dev, постоянный для аккаунта")
 
 Deployment_Node(dev_machine, "Машина разработчика", "macOS") {
-    Deployment_Node(cloudflared, "cloudflared", "Cloudflare Tunnel client, cloudflared tunnel --url http://127.0.0.1:54321; запускает deno task dev:start (задача tunnel)")
-    Deployment_Node(register, "deno task register", "Запускает deno task dev:start, когда адрес туннеля появился в DNS (проверка через dns.google): WEBHOOK_URL=<туннель>/functions/v1, секреты из supabase/functions/.env")
+    Deployment_Node(ngrok_agent, "ngrok agent", "ngrok http 54321, токен в настройках ngrok; запускает deno task dev:start (задача tunnel)")
+    Deployment_Node(register, "deno task register", "Запускает deno task dev:start, когда туннель открыт: WEBHOOK_URL=<туннель>/functions/v1, секреты из supabase/functions/.env")
     Deployment_Node(browser, "Браузер", "Страницу отдаёт локальный dev-сервер админки; адрес Admin API: http://127.0.0.1:54321/functions/v1/admin-api") {
         Container(admin, "Admin", "Статическое веб-приложение, TypeScript", "Список диалогов и сообщения. Ещё не реализовано")
     }
@@ -43,9 +43,9 @@ Deployment_Node(dev_machine, "Машина разработчика", "macOS") {
 }
 
 Rel_D(user, telegram_api, "Отправляет сообщение боту", "Telegram-клиент, MTProto")
-Rel_R(telegram_api, cf_edge, "Доставляет обновление", "HTTPS POST <туннель>/functions/v1/bot/webhook/telegram, секрет в X-Telegram-Bot-Api-Secret-Token")
-Rel_D(cf_edge, cloudflared, "Передаёт запрос в туннель", "QUIC, соединение открыто cloudflared")
-Rel_D(cloudflared, bot, "Проксирует запрос", "HTTP 127.0.0.1:54321")
+Rel_R(telegram_api, ngrok_edge, "Доставляет обновление", "HTTPS POST <туннель>/functions/v1/bot/webhook/telegram, секрет в X-Telegram-Bot-Api-Secret-Token")
+Rel_D(ngrok_edge, ngrok_agent, "Передаёт запрос в туннель", "TLS, соединение открыто ngrok agent")
+Rel_D(ngrok_agent, bot, "Проксирует запрос", "HTTP 127.0.0.1:54321")
 Rel_D(developer, admin, "Смотрит историю переписки", "Браузер")
 Rel_D(admin, admin_api, "Запрашивает диалоги и сообщения", "HTTP/JSON: 127.0.0.1:54321, GET /chats, /messages")
 Rel_D(admin_api, database, "Читает диалоги и сообщения", "HTTP/JSON: /rest/v1 через API-шлюз")
@@ -59,7 +59,7 @@ Rel_D(bot, dog_api, "Запрашивает случайное фото соба
 
 ' Раскладка: порядок в рядах подобран так, чтобы стрелки админки и бота меньше пересекались
 Lay_R(telegram_api, developer)
-Lay_R(cloudflared, admin)
+Lay_R(ngrok_agent, admin)
 Lay_R(bot, admin_api)
 Lay_R(admin_api, health)
 Lay_R(weather_api, database)

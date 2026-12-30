@@ -21,13 +21,14 @@
 - [Docker](https://www.docker.com/) — для локального стека Supabase
 - [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started)
 - [Deno](https://docs.deno.com/runtime/getting_started/installation/) 2
-- [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) — туннель, через который Telegram достаёт до локального бота
+- [ngrok](https://ngrok.com/download) — туннель, через который Telegram достаёт до локального бота; нужен бесплатный аккаунт
 - Отдельный dev-бот в [@BotFather](https://t.me/BotFather), чтобы не трогать прод
 
 ## Настройка (один раз)
 
 1. Скопировать `supabase/functions/.env.example` в `supabase/functions/.env` и заполнить: токен dev-бота, `TELEGRAM_WEBHOOK_SECRET` (`openssl rand -hex 32`), ключ [WeatherAPI.com](https://www.weatherapi.com).
-2. Для деплоя: `supabase login` и `supabase link --project-ref rmqdjtbpgplxettvslbu`.
+2. Поставить ngrok (`brew install --cask ngrok`), [зарегистрироваться](https://dashboard.ngrok.com/signup) и сохранить [токен](https://dashboard.ngrok.com/get-started/your-authtoken): `ngrok config add-authtoken <токен>`. Токен хранится в настройках ngrok, не в проекте.
+3. Для деплоя: `supabase login` и `supabase link --project-ref rmqdjtbpgplxettvslbu`.
 
 ## Локальный запуск
 
@@ -37,7 +38,7 @@
 deno task dev:start
 ```
 
-Команда поднимает стек Supabase, запускает функцию с hot reload, открывает туннель, ждёт, пока его адрес появится в DNS, и регистрирует на нём вебхук dev-бота. Когда в консоли появится `Ready`, можно писать боту. Обычно это занимает меньше минуты.
+Команда поднимает стек Supabase, запускает функцию с hot reload, открывает туннель ngrok и регистрирует на нём вебхук dev-бота. Когда в консоли появится `Ready`, можно писать боту. Обычно это занимает меньше минуты.
 
 `Ctrl+C` останавливает функцию и туннель, стек остаётся работать, чтобы следующий запуск был быстрым. Остановить всё, в том числе из другого терминала: `deno task dev:stop`.
 
@@ -54,8 +55,8 @@ deno task dev:start
 | `deno task sb:types` | Обновляет типы таблиц (`supabase/src/adapters/supabase/database.types.ts`) по локальной базе; запускать после `sb:reset` с новой или изменённой миграцией |
 | `deno task sb:serve` | Функции с hot reload, без туннеля и вебхука |
 | `deno task sb:serve:debug` | То же с отладчиком на порту 8083 (Chrome DevTools, WebStorm) |
-| `deno task tunnel` / `tunnel:stop` | Только туннель Cloudflare; адрес новый при каждом запуске |
-| `deno task register` | Регистрирует вебхук и меню dev-бота: `WEBHOOK_URL=https://<туннель>/functions/v1 deno task register` |
+| `deno task tunnel` / `tunnel:stop` | Только туннель ngrok; адрес постоянный, свой у каждого аккаунта |
+| `deno task register` | Регистрирует вебхук и меню dev-бота: `WEBHOOK_URL=https://<домен>.ngrok-free.dev/functions/v1 deno task register` |
 | `deno task check` | Проверка типов и линтер; запускать перед коммитом |
 
 ## Деплой

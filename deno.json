@@ -37,16 +37,16 @@
       "command": "supabase functions serve --inspect-mode run"
     },
     "tunnel": {
-      "description": "Open a Cloudflare quick tunnel to the local functions gateway on port 54321",
-      "command": "cloudflared tunnel --url http://127.0.0.1:54321"
+      "description": "Open an ngrok tunnel to the local functions gateway on port 54321 (once per machine: ngrok config add-authtoken)",
+      "command": "ngrok http 54321 --log stdout"
     },
     "tunnel:stop": {
-      "description": "Stop dev:start and the Cloudflare tunnel",
-      "command": "pkill -INT -f scripts/dev.ts; pkill -INT -f 'cloudflared tunnel --url http://127.0.0.1:54321'; true"
+      "description": "Stop dev:start and the ngrok tunnel",
+      "command": "pkill -INT -f scripts/dev.ts; pkill -INT -f 'ngrok http 54321'; true"
     },
     "dev:start": {
-      "description": "One command for local development: stack, functions with hot reload, tunnel, then the dev bot webhook on the new tunnel address",
-      "command": "deno run --allow-run=deno --allow-net=dns.google supabase/scripts/dev.ts"
+      "description": "One command for local development: stack, functions with hot reload, tunnel, then the dev bot webhook on the tunnel address",
+      "command": "deno run --allow-run=deno supabase/scripts/dev.ts"
     },
     "dev:stop": {
       "description": "Stop the tunnel, functions and the local Supabase stack",

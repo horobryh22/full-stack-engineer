@@ -43,7 +43,7 @@ docs/
     │   └── admin-api/
     │       └── chat-history.puml
     ├── 04-deployment/
-    │   ├── local.puml      development machine: local Supabase stack + Cloudflare tunnel
+    │   ├── local.puml      development machine: local Supabase stack + ngrok tunnel
     │   └── production.puml Supabase Edge Functions
     └── er-diagram.puml     database tables, a supplementary view, not a level (`in-arch-er-diagram`); created with the first diagram
 ```
