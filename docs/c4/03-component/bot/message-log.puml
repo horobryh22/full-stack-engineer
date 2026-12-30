@@ -24,9 +24,9 @@ Container_Boundary(bot, "Assistant Bot — Supabase Edge Function, Deno, TypeScr
     }
 
     Boundary(adapters_layer, "Adapters — src/adapters/", "Module") {
-        Component(message_log_adapter, "Message Log Adapter", "TypeScript Module", "src/adapters/message-log.ts: saveIncoming, saveReply; сообщение Telegram -> строки таблиц; ошибку записи пишет в лог, на ответ она не влияет")
+        Component(message_log_adapter, "Message Log Adapter", "TypeScript Module", "src/adapters/message-log.ts: saveIncoming, saveReply; сообщение Telegram -> строки таблиц")
         Component(telegram_adapter, "Telegram Adapter", "TypeScript Module", "src/adapters/telegram.ts: sendMessage, sendPhoto; отправленный ответ запоминает")
-        Component(supabase_adapter, "Supabase Adapter", "TypeScript Modules", "src/adapters/supabase/: chats-table.ts и messages-table.ts, методы save; повторную доставку пропускает; ждёт базу не дольше 3 секунд на запрос")
+        Component(supabase_adapter, "Supabase Adapter", "TypeScript Modules", "src/adapters/supabase/: chats-table.ts и messages-table.ts, методы save; повторную доставку пропускает")
     }
 }
 

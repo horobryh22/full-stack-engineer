@@ -19,28 +19,19 @@ const saveMessage = ({ message_id, date, chat }: TelegramMessage, text: string, 
     sent_at: new Date(date * 1000).toISOString(),
   });
 
-// A failed save is only logged: the user gets the reply anyway.
 export const messageLog = {
   async saveIncoming(message: TelegramMessage, text: string) {
     const { chat, from } = message;
-    try {
-      await chatsTable.save({
-        id: chat.id,
-        first_name: from?.first_name ?? '',
-        last_name: from?.last_name ?? null,
-        username: from?.username ?? null,
-      });
-      await saveMessage(message, text, 'user');
-    } catch (error) {
-      console.error(error);
-    }
+    await chatsTable.save({
+      id: chat.id,
+      first_name: from?.first_name ?? '',
+      last_name: from?.last_name ?? null,
+      username: from?.username ?? null,
+    });
+    await saveMessage(message, text, 'user');
   },
 
   async saveReply(message: TelegramMessage, text: string) {
-    try {
-      await saveMessage(message, text, 'assistant');
-    } catch (error) {
-      console.error(error);
-    }
+    await saveMessage(message, text, 'assistant');
   },
 };

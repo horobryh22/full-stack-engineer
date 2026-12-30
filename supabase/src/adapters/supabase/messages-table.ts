@@ -14,7 +14,6 @@ export const messagesTable = {
     await db()
       .from('messages')
       .upsert(message, { onConflict: 'chat_id,telegram_message_id', ignoreDuplicates: true })
-      .abortSignal(timeout())
       .throwOnError();
   },
 

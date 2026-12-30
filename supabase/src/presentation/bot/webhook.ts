@@ -13,7 +13,7 @@ export const WEBHOOK_PATH = '/bot/webhook/telegram';
 const sha256 = (value: string) => createHash('sha256').update(value).digest();
 const SECRET_HASH = sha256(env.TELEGRAM_WEBHOOK_SECRET);
 
-const COMMAND_PATTERN = /^\/(\w+)(?:@\w+)?(?:\s+(.*))?$/s;
+const COMMAND_PATTERN = /^\/(\w+)(?:\s+(.*))?$/s;
 
 // Global of the Supabase Edge Runtime. The documented `jsr:@supabase/functions-js/edge-runtime.d.ts`
 // does not expose its globals to `deno check` (Deno 2.9), so only the part we use is declared here.

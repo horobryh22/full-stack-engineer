@@ -10,15 +10,9 @@ user -> telegram : Пишет /weather Минск
 telegram -> system : Сообщение пользователя
 activate system
 system -> system : Запоминает сообщение пользователя
-
-alt Ответ отправлен
-  system -> telegram : Ответ с погодой
-  telegram --> user : Ответ с погодой
-  system -> system : Запоминает свой ответ
-else Ответ отправить не удалось
-  system -> telegram : Ответ с погодой (не отправился)
-  note over telegram, system : Ответ не запоминается
-end
+system -> telegram : Ответ с погодой
+telegram --> user : Ответ с погодой
+system -> system : Запоминает свой ответ
 deactivate system
 
 note over telegram, system
@@ -53,19 +47,5 @@ deactivate system
 note over telegram, system
   Редкий случай: Telegram не узнал, что бот уже получил сообщение.
   В журнале одно сообщение пользователя и оба ответа бота.
-end note
-
-== Запомнить не удалось ==
-user -> telegram : Пишет /weather Минск
-telegram -> system : Сообщение пользователя
-activate system
-system -> system : Не может запомнить сообщение,\nотмечает ошибку в логе
-system -> telegram : Ответ с погодой, как обычно
-telegram --> user : Ответ с погодой, как обычно
-deactivate system
-
-note over telegram, system
-  Сбой журнала пользователь не замечает:
-  бот отвечает так же, как раньше.
 end note
 @enduml

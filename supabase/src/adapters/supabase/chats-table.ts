@@ -3,7 +3,7 @@ import type { Tables } from './database.types.ts';
 
 export const chatsTable = {
   async save(chat: Tables<'chats'>) {
-    await db().from('chats').upsert(chat).abortSignal(timeout()).throwOnError();
+    await db().from('chats').upsert(chat).throwOnError();
   },
 
   async findWithLastMessage() {
